@@ -5,6 +5,12 @@
 
 Panel Y zamienia telefon w panel zgłoszeń podobny do YANBOX-a. Masz stary telefon w szafie i uchwyt do samochodu? Może czas to wykorzystać?
 
+## Czym w ogóle ten projekt jest?
+
+Porzebowałem taniej alternatywy dla Yanboxa, więc uznałem czemu by nie wykorzystać tego co już jest wbudowane w Yanosika.
+Zapytacie pewnie, a po co jeśli tryb Android auto który moja aplikacja wymusza, wyświetla się na ekranie telefonu w trakcie jazdy?
+Właśnie nie do końca, apka wykorzystuje funkcje wbudowane w Yanosika do wyświetlania interfejsu łatwego zgłaszania ale bez konieczności zmuszania telefonu do ciężkiej pracy nad emulacją android auto w tle.
+
 ## Instalacja i pierwszy start
 
 **0.1.** Zainstaluj [Yanosika z Google Play](https://play.google.com/store/apps/details?id=pl.neptis.yanosik.mobi.android), zaloguj się i zezwól na dostęp do lokalizacji. Pomiń, jeśli Yanosik jest już skonfigurowany.
