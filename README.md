@@ -9,7 +9,7 @@ Panel Y zamienia telefon w panel zgłoszeń podobny do YANBOX-a. Masz stary tele
 
 Potrzebowałem taniej alternatywy dla fizycznego urządzenia Yanbox, więc wykorzystałem mechanizmy wbudowane w aplikację Yanosik. PanelY pozwala zamienić stary, nieużywany smartfon w dedykowany asystent drogowy, bez narażania głównego telefonu na zużycie.
 
-Dlaczego PanelY?
+# Dlaczego PanelY?
 
 • Ochrona głównego telefonu – Długie trasy wypalają ekrany OLED/AMOLED. Zamiast niszczyć swój codzienny smartfon, wrzucasz do auta stary telefon, o który nie musisz się martwić.
 • Lekkość (brak emulacji Android Auto) – Aplikacja nie obciąża sprzętu emulacją pełnego Android Auto ani renderowaniem mapy w tle. Wyświetla jedynie uproszczony interfejs ostrzeżeń i łatwego zgłaszania.
