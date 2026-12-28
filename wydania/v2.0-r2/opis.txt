@@ -1,0 +1,1 @@
+Panel Y dodaje kafelek do przełączania między mapą a ekranem zgłoszeń Yanosika na telefonie z Androidem.

@@ -1,12 +1,9 @@
-## Panel Y 2.0
+## Panel Y 2.0 r2
 
-- Uruchomienie z kafelka najpierw otwiera Yanosika. Domyślnie po 8 sekundach Panel próbuje przejść do widoku zgłoszeń. Opóźnienie można zmienić od 0 do 24 sekund.
-- Opcjonalne wyciszenie telefonu korzysta z osobnej reguły „Nie przeszkadzać”. Może wyciszyć alarmy i ostrzeżenia Yanosika.
-- Trzy motywy oraz dynamiczny akcent z palety Androida lub kolorów tapety.
-- Okno informacji o projekcie można ukryć i ponownie włączyć. Kafelek je pomija. Wsparcie PayPal jest jeszcze nieaktywne.
+Kafelek **Yanosik AA** przełącza mapę i ekran zgłoszeń na telefonie z Androidem 9 lub nowszym. W tym wydaniu zmienił się podpis autora. Funkcje pozostały takie same.
 
-Zainstaluj plik APK na Androidzie 9 lub nowszym. Możesz zaktualizować w ten sposób podpisaną wersję 1.1. Skonfiguruj wcześniej oficjalnego Yanosika i sprawdź działanie na postoju bez podłączonego Android Auto. Potwierdzenie połączenia z usługą nie gwarantuje działania GPS ani ostrzeżeń.
+**Masz poprzedni Panel Y?** Odinstaluj go przed instalacją r2. Zmienił się klucz podpisujący APK, więc trzeba ponownie ustawić Panel i dodać kafelek. Zachowaj Yanosika.
 
-W testach z Yanosikiem na emulatorze brak obsługi licencji Google Play uniemożliwił potwierdzenie działania ostrzeżeń. [Historia zmian](https://github.com/FroggySHV/Panel-Y---Alternative-for-Yanbox/blob/v2.0/CHANGELOG.md) · [Testy](https://github.com/FroggySHV/Panel-Y---Alternative-for-Yanbox/blob/v2.0/docs/TESTY.md)
+Pobierz **Panel-Y-2.0-r2.apk** z tego wydania i otwórz plik na telefonie. [Krótka instrukcja instalacji](https://github.com/OjciecGryzoniusz/Panel-Y---Alternative-for-Yanbox/blob/v2.0-r2/README.md#instalacja-i-pierwszy-start)
 
-Panel Y to niezależny projekt fanowski. Jeśli możesz, wspieraj twórców Yanosika, na przykład przez subskrypcję w aplikacji. Dzięki temu narzędziu kierowcy mogą wzajemnie ostrzegać się o zagrożeniach na drodze.
+**Ojciec Gryzoniusz**

@@ -1,4 +1,5 @@
-name: Wydanie Panelu Y 2.0
+name: Panel Y 2.0 r2
+
 on:
   push:
     branches: [main]
@@ -15,32 +16,55 @@ concurrency:
 
 jobs:
   wydanie:
-    if: github.repository == 'FroggySHV/Panel-Y---Alternative-for-Yanbox' && github.ref == 'refs/heads/main'
+    if: github.repository_id == '1515182709' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Sprawdź podpisany instalator i opublikuj jedno wydanie
+      - name: Sprawdź podpisany APK i dodaj wydanie r2
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           repo="$GITHUB_REPOSITORY"
-          tag=v2.0
-          apk=Panel-Y-2.0.apk
-          wersja="$GITHUB_SHA"
+          tag=v2.0-r2
+          apk=Panel-Y-2.0-r2.apk
           pobierz() {
-            gh api "repos/$repo/contents/$1?ref=$wersja" --jq .content | base64 --decode > "$2"
+            gh api "repos/$repo/contents/$1?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$2"
           }
-          pobierz "wydania/v2.0/$apk" "$apk"
-          pobierz "wydania/v2.0/SHA256.txt" SHA256.txt
+          pobierz "wydania/$tag/$apk" "$apk"
+          pobierz "wydania/$tag/SHA256.txt" SHA256.txt
           pobierz RELEASE.md opis.md
-          echo "107300dcc61e3cc0beb5813c42945f68cea6149ed9283bcb85da56f33d9b0ceb  $apk" | sha256sum --check
+          echo "ee66641ebe4baf21d694a20a6a7cf7b08092c88a1095386b54748eaf31ed6ab9  $apk" | sha256sum --check
           sha256sum --check SHA256.txt
-          liczba=$(gh api "repos/$repo/releases" --jq 'length')
-          if [[ "$liczba" == 0 ]]; then
-            gh release create "$tag" "$apk" SHA256.txt --target "$wersja" --repo "$repo" --title "Panel Y 2.0" --notes-file opis.md
+
+          if ! gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            gh release create "$tag" "$apk" SHA256.txt --target "$GITHUB_SHA" --repo "$repo" \
+              --title "Panel Y 2.0 r2" --notes-file opis.md --latest
           fi
           mkdir -p kontrola
-          gh release download "$tag" --repo "$repo" --dir kontrola --pattern "$apk"
+          gh release download "$tag" --repo "$repo" --dir kontrola --pattern "$apk" --pattern SHA256.txt
           cmp "$apk" "kontrola/$apk"
+          cmp SHA256.txt kontrola/SHA256.txt
+
+      - name: Uprość opis poprzedniego wydania bez zmiany jego plików
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          opis=$(gh release view v2.0 --repo "$repo" --json body --jq .body)
+          # Zachowaj późniejsze ręczne poprawki właściciela.
+          if [[ $(printf '%s' "$opis" | sha256sum | cut -d' ' -f1) == 769bf645ace67822d047016b5db7241ebcc01ecc896f03c136d475f78af801c4 ]]; then
+            cat > archiwum.md <<EOF_OPIS
+          **Wydanie archiwalne.** [Pobierz nowszy Panel Y](https://github.com/$repo/releases/latest).
+
+          Wersja 2.0 dodała automatyczny start Yanosika z kafelka, wyciszenie i wybór kolorów. Można ją zainstalować na wersji 1.1 z tym samym podpisem.
+
+          [Historia zmian](https://github.com/$repo/blob/v2.0/CHANGELOG.md) · [Testy](https://github.com/$repo/blob/v2.0/docs/TESTY.md)
+
+          **Ojciec Gryzoniusz**
+          EOF_OPIS
+            gh release edit v2.0 --repo "$repo" --notes-file archiwum.md
+          fi

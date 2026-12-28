@@ -1,1 +1,0 @@
-Fanowski dodatek do Yanosika na Androida. Otwiera widok zgłoszeń z kafelka, dzięki czemu drugi telefon może pełnić rolę panelu podobnego do YANBOX-a.

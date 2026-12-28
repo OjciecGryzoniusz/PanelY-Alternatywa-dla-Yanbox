@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 2.0 r2 · 28 grudnia 2026
+
+- Nowy podpis autora „Ojciec Gryzoniusz”, nowe zrzuty ekranu i krótsza instrukcja. Funkcje bez zmian.
+- Instalator ma nowy klucz podpisujący i numer kompilacji 4. Przejście z 1.1 lub 2.0 wymaga odinstalowania wcześniejszej wersji Panelu Y.
+
 ## 2.0 · 28 grudnia 2026
 
 ### Uruchamianie
