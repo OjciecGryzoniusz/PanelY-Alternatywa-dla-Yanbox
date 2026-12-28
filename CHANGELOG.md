@@ -2,7 +2,7 @@
 
 ## 2.0 r2 · 28 grudnia 2026
 
-- Nowy podpis autora „Ojciec Gryzoniusz”, nowe zrzuty ekranu i krótsza instrukcja. Funkcje bez zmian.
+- Nowe zrzuty ekranu i krótsza instrukcja. Funkcje bez zmian.
 - Instalator ma nowy klucz podpisujący i numer kompilacji 4. Przejście z 1.1 lub 2.0 wymaga odinstalowania wcześniejszej wersji Panelu Y.
 
 ## 2.0 · 28 grudnia 2026
@@ -26,7 +26,7 @@
 - Okno o autorze i wsparciu z przełącznikiem „Nie pokazuj ponownie”. Można je ponownie włączyć w ustawieniach. Kafelek omija to okno.
 - Miejsce na przyszły odnośnik PayPal pozostaje nieaktywne.
 
-## 1.1 · 28 grudnia 2026
+## 1.1 ·
 
 Pierwsza wersja udostępniona w repozytorium.
 
@@ -34,4 +34,4 @@ Pierwsza wersja udostępniona w repozytorium.
 - Włączenie widoku zgłoszeń i powrót do zwykłego widoku dla uruchomionego wcześniej Yanosika.
 - Powiadomienie z przyciskiem „Rozłącz” oraz możliwość anulowania łączenia.
 - Limit 45 sekund na połączenie z usługą i sprawdzanie, czy jest aktywna projekcja Android Auto.
-- Obsługa Androida od wersji 9 bez roota i Shizuku.
+- Obsługa Androida od wersji 9 
