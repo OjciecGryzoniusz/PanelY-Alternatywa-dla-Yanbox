@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Panel Y</h1>
 
-Panel Y zamienia telefon w panel zgłoszeń podobny do YANBOX-a. Kafelek **Yanosik AA** przełącza między mapą a zgłoszeniami. Wystarczy Android 9 lub nowszy, bez radia, roota i Shizuku.
+Panel Y zamienia telefon w panel zgłoszeń podobny do YANBOX-a. Kafelek w menu szybkich ustawień **Yanosik AA** przełącza między mapą a zgłoszeniami. Wystarczy Android 9 lub nowszy.
 
 ## Instalacja i pierwszy start
 
