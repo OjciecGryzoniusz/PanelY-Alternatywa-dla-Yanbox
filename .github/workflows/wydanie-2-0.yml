@@ -28,7 +28,7 @@ jobs:
           repo="$GITHUB_REPOSITORY"
           tag=v2.0
           apk=Panel-Y-2.0.apk
-          wersja=bd075083a4b444ca59e8387568d3030672e1015b
+          wersja="$GITHUB_SHA"
           pobierz() {
             gh api "repos/$repo/contents/$1?ref=$wersja" --jq .content | base64 --decode > "$2"
           }
