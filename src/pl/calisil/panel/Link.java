@@ -3,52 +3,122 @@ package pl.calisil.panel;
 import android.app.*;
 import android.content.*;
 import android.os.*;
+import android.widget.Toast;
 import java.util.LinkedHashSet;
 
+/** All state changes run on the main looper. Only an on-screen Panel launches activities. */
 public final class Link extends Service implements ServiceConnection {
-    static final String CHANNEL = "panel";
-    static final String END = "pl.calisil.panel.END";
-    static final int OFF=0, STARTING=1, ON=2, CLOSING=3;
-    // All state is in this process and changed on the main looper. No persistent "on" bit.
-    static int state = OFF;
+    static final String CHANNEL="panel";
+    static final String END="pl.calisil.panel.END", RESUME="pl.calisil.panel.RESUME";
+    static final int OFF=0, CHECK=1, READY=2, WARM=3, BIND=4, ON=5, CLOSING=6;
+    static int state=OFF;
     static String problem;
-    static final Handler ui = new Handler(Looper.getMainLooper());
-    static final LinkedHashSet<Runnable> watchers = new LinkedHashSet<>();
-    private boolean bound, closing;
+    static final Handler ui=new Handler(Looper.getMainLooper());
+    static final LinkedHashSet<Runnable> watchers=new LinkedHashSet<>();
+    private boolean bound,closing,delivered;
     private static Link owner;
-    private final Runnable timeout = () -> close("Brak odpowiedzi Yanosika. Otwórz go ręcznie i spróbuj ponownie.");
-    static void publish(int next, String message) {
-        state = next;
-        problem = message;
-        for (Runnable r: watchers.toArray(new Runnable[0])) r.run();
+    private String checkedVersion;
+    private int delay;
+    private final Runnable timeout=()->close("Brak odpowiedzi. Sprawdź Yanosika i spróbuj ponownie.");
+    private final Runnable connect=()->checkProjection(false);
+    private final Runnable verifySound=()->{
+        if (owner==this && !closing && Quiet.requested() && !Quiet.active(this)) {
+            Quiet.end(this);
+            warn("System nie potwierdził ciszy. Sprawdź tryb Nie przeszkadzać.");
+        }
+    };
+    private final Runnable deliveryTimeout=()->{
+        if (owner==this && !delivered && !closing)
+            close("Nie udało się dokończyć startu. Spróbuj ponownie z otwartego Panelu Y.");
+    };
+    static int seconds(Context c) {
+        return Math.max(0,Math.min(24,Palette.prefs(c).getInt("seconds",8)));
+    }
+    static void publish(int next,String message) {
+        state=next;
+        problem=message;
+        for (Runnable r:watchers.toArray(new Runnable[0])) r.run();
     }
     static void begin(Context c) {
-        if (state != OFF) return;
-        publish(STARTING,null);
-        try {
-            c.startForegroundService(new Intent(c, Link.class));
-        } catch (RuntimeException e) {
-            publish(OFF,"System nie pozwolił uruchomić usługi. Spróbuj z otwartej aplikacji Panel Y.");
-        }
+        if (state!=OFF) return;
+        publish(CHECK,null);
+        try { c.startForegroundService(new Intent(c,Link.class)); }
+        catch (RuntimeException e) { publish(OFF,"Android zablokował start. Spróbuj z otwartego Panelu Y."); }
     }
     static void end() {
-        if (owner != null) owner.close(null);
-        else if (state == STARTING) publish(OFF,null);
+        if (owner!=null) owner.close(null);
+        else if (state==CHECK) publish(OFF,null);
     }
-
-    private Notification info(boolean ready) {
-        PendingIntent open = PendingIntent.getActivity(this, 1, new Intent(this, Panel.class),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent stop = PendingIntent.getService(this, 2, new Intent(this,Link.class).setAction(END),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        return new Notification.Builder(this,CHANNEL)
-                .setSmallIcon(R.drawable.ic_gauge).setOngoing(true).setOnlyAlertOnce(true)
-                .setContentTitle(ready ? "Yanosik AA  ·  usługa połączona" : "Łączenie z Yanosikiem…")
-                .setContentText("Rozłączenie może zakończyć trasę.")
-                .setContentIntent(open).setColor(0xFFFFCC43)
+    static void failLaunch() {
+        if (owner!=null) owner.close("Nie udało się otworzyć Yanosika. Sprawdź jego instalację.");
+    }
+    static boolean pending() { return state==ON && owner!=null && !owner.delivered; }
+    static void firstLaunch(Activity panel,Target t) {
+        Link s=owner;
+        if (state!=READY || s==null || s.closing) return;
+        if (t.error!=null || !s.checkedVersion.equals(t.version)) {
+            s.close("Wersja Yanosika się zmieniła. Spróbuj ponownie.");
+            return;
+        }
+        try {
+            // The navigation app must get its own task. When it binds, its service removes
+            // that task and returns to our visible switching activity for the final launch.
+            panel.startActivity(new Intent(t.launch).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            publish(WARM,null);
+            s.update();
+            ui.postDelayed(s.connect,s.delay*1000L);
+        } catch (RuntimeException e) { failLaunch(); }
+    }
+    static void delivered() {
+        Link s=owner;
+        if (!pending()) return;
+        s.delivered=true;
+        ui.removeCallbacks(s.deliveryTimeout);
+        syncSound();
+    }
+    static void syncSound() {
+        Link s=owner;
+        if (s==null || s.closing || state!=ON || !s.delivered) return;
+        ui.removeCallbacks(s.verifySound);
+        if (Quiet.enabled(s)) {
+            if (!Quiet.begin(s)) { s.warn("Brak wyciszenia. Sprawdź dostęp do trybu Nie przeszkadzać."); return; }
+            ui.postDelayed(s.verifySound,5000);
+        } else if (!Quiet.end(s)) {
+            s.warn("Sprawdź regułę Panel Y w ustawieniach dźwięku.");
+            return;
+        }
+        publish(ON,null);
+        s.update();
+    }
+    private void warn(String reason) {
+        Toast.makeText(this,reason,Toast.LENGTH_LONG).show();
+        publish(ON,reason);
+        update();
+    }
+    private Notification info() {
+        PendingIntent open=PendingIntent.getActivity(this,1,new Intent(this,Panel.class).setAction(RESUME),
+                PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent stop=PendingIntent.getService(this,2,new Intent(this,Link.class).setAction(END),
+                PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        String title="Łączenie z Yanosikiem…", detail="Dotknij, aby otworzyć Panel Y.";
+        if (state==WARM) {
+            title="Uruchamiam Yanosika";
+            detail="Po "+delay+" s Panel Y włączy widok AA.";
+        } else if (state==ON) {
+            title=delivered ? "Yanosik AA  ·  połączono" : "Dokończ uruchamianie widoku AA";
+            if (delivered) detail=problem!=null ? problem : Quiet.requested()
+                ? "Włączono regułę ciszy. Ostrzeżenia mogą być niesłyszalne."
+                : "Rozłączenie może zakończyć trasę.";
+        }
+        return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_gauge)
+                .setOngoing(true).setOnlyAlertOnce(true).setContentTitle(title).setContentText(detail)
+                .setContentIntent(open).setColor(Palette.accent(this))
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
-                .addAction(new Notification.Action.Builder(null,"Rozłącz",stop).build())
-                .build();
+                .addAction(new Notification.Action.Builder(null,"Rozłącz",stop).build()).build();
+    }
+    private void update() {
+        try { getSystemService(NotificationManager.class).notify(12,info()); }
+        catch (RuntimeException ignored) { }
     }
     @Override public void onCreate() {
         super.onCreate();
@@ -56,62 +126,72 @@ public final class Link extends Service implements ServiceConnection {
         getSystemService(NotificationManager.class).createNotificationChannel(
                 new NotificationChannel(CHANNEL,"Tryb AA",NotificationManager.IMPORTANCE_LOW));
     }
-    @Override public int onStartCommand(Intent intent, int flags, int id) {
-        if (intent == null || END.equals(intent.getAction())) {
+    @Override public int onStartCommand(Intent intent,int flags,int id) {
+        if (intent==null || END.equals(intent.getAction())) {
             close(null);
             return START_NOT_STICKY;
         }
         if (bound || closing) return START_NOT_STICKY;
         try {
-            startForeground(12,info(false));
-            if (state != STARTING) { close(null); return START_NOT_STICKY; }
-            Target t = new Target(this);
-            if (t.error != null) { close(t.error); return START_NOT_STICKY; }
-            ui.postDelayed(timeout,45000);
-            new Thread(() -> {
-                boolean projected = Target.projecting(this);
-                ui.post(() -> {
-                    if (owner != this || closing || state != STARTING) return;
-                    if (projected) {
-                        close("Wykryto aktywne Android Auto. Rozłącz samochód przed testem.");
-                        return;
-                    }
-                    try {
-                        bound = bindService(t.binding(),this,Context.BIND_AUTO_CREATE);
-                        if (!bound) close("Yanosik nie udostępnił połączenia z usługą.");
-                    } catch (RuntimeException e) {
-                        close("Android nie pozwolił połączyć się z usługą Yanosika.");
-                    }
-                });
-            },"PanelCheck").start();
-        } catch (RuntimeException e) {
-            close("Nie udało się uruchomić usługi pierwszoplanowej.");
-        }
-        return START_NOT_STICKY;
+            startForeground(12,info());
+            if (state!=CHECK) { close(null); return START_NOT_STICKY; }
+            Target t=new Target(this);
+            if (t.error!=null) { close(t.error); return START_NOT_STICKY; }
+            checkedVersion=t.version;
+            delay=seconds(this);
+            ui.postDelayed(timeout,45000L+delay*1000L);
+            checkProjection(delay>0);
+        } catch (RuntimeException e) { close("Nie udało się uruchomić usługi."); }
+        // A system restart delivers null. Only remove the rule, never reopen the drive session.
+        return START_STICKY;
+    }
+    private void checkProjection(boolean first) {
+        final int expected=state;
+        new Thread(()->{
+            boolean projected=Target.projecting(this);
+            ui.post(()->{
+                if (owner!=this || closing || state!=expected) return;
+                if (projected) { close("Odłącz Android Auto od samochodu i spróbuj ponownie."); return; }
+                if (first) { publish(READY,null); return; }
+                Target t=new Target(this);
+                if (t.error!=null || !checkedVersion.equals(t.version)) {
+                    close("Sprawdź wersję Yanosika i spróbuj ponownie."); return;
+                }
+                publish(BIND,null);
+                update();
+                try {
+                    bound=bindService(t.binding(),this,Context.BIND_AUTO_CREATE);
+                    if (!bound) close("Yanosik nie udostępnił połączenia z usługą.");
+                } catch (RuntimeException e) { close("Android nie pozwolił połączyć się z usługą Yanosika."); }
+            });
+        },"PanelCheck").start();
     }
     @Override public IBinder onBind(Intent i) { return null; }
-    @Override public void onServiceConnected(ComponentName name, IBinder binder) {
-        if (!bound || closing || owner != this) return;
-        ui.removeCallbacks(timeout);
-        // No calls to the remote binder. Android Auto rendering is never started here.
+    @Override public void onServiceConnected(ComponentName name,IBinder binder) {
+        if (!bound || closing || owner!=this || state!=BIND) return;
         if (!Target.PKG.equals(name.getPackageName())) { close("Nieprawidłowa usługa."); return; }
-        getSystemService(NotificationManager.class).notify(12, info(true));
+        ui.removeCallbacks(timeout);
+        ui.postDelayed(deliveryTimeout,30000);
         publish(ON,null);
+        update();
     }
     @Override public void onServiceDisconnected(ComponentName name) { close("Utracono połączenie z Yanosikiem."); }
     @Override public void onBindingDied(ComponentName name) { close("Połączenie wygasło. Włącz tryb ponownie."); }
-    @Override public void onNullBinding(ComponentName name) { close("Ta wersja Yanosika odrzuciła połączenie."); }
-
+    @Override public void onNullBinding(ComponentName name) { close("Yanosik odrzucił połączenie."); }
     private void release() {
         ui.removeCallbacks(timeout);
+        ui.removeCallbacks(connect);
+        ui.removeCallbacks(verifySound);
+        ui.removeCallbacks(deliveryTimeout);
         if (bound) {
-            bound = false;
+            bound=false;
             try { unbindService(this); } catch (IllegalArgumentException ignored) { }
         }
+        if (!Quiet.end(this)) problem="Sprawdź regułę Panel Y w ustawieniach trybu Nie przeszkadzać.";
         stopForeground(STOP_FOREGROUND_REMOVE);
     }
     private void close(String reason) {
-        if (closing || owner != this) return;
+        if (closing || owner!=this) return;
         closing=true;
         publish(CLOSING,reason);
         release();
@@ -120,12 +200,11 @@ public final class Link extends Service implements ServiceConnection {
     @Override public void onDestroy() {
         closing=true;
         release();
-        if (owner == this) {
+        if (owner==this) {
             owner=null;
-            // The other package closes its previous task on unbind. Let it finish first.
-            if (state != CLOSING) publish(CLOSING, "Usługa została zatrzymana.");
-            ui.postDelayed(() -> {
-                if (owner == null && state == CLOSING) publish(OFF, problem);
+            if (state!=CLOSING) publish(CLOSING,"Usługa została zatrzymana.");
+            ui.postDelayed(()->{
+                if (owner==null && state==CLOSING) publish(OFF,problem);
             },750);
         }
         super.onDestroy();

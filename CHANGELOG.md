@@ -1,5 +1,26 @@
 # Historia zmian
 
+## 2.0 · 28 grudnia 2026
+
+### Uruchamianie
+
+- Jedno dotknięcie kafelka otwiera Yanosika, daje mu czas na start i łączy się z jego usługą samochodową. Wersja 1.1 wymagała wcześniejszego uruchomienia Yanosika.
+- Czas na start można ustawić od 0 do 24 sekund co 2 sekundy. Domyślna wartość to 8 sekund. Przy 0 sekundach Panel pomija wstępne uruchomienie.
+- Po potwierdzeniu połączenia Panel ponownie otwiera Yanosika. Jeśli w trakcie startu przejdziesz do innej aplikacji, możesz dokończyć uruchamianie z powiadomienia.
+
+### Dźwięk
+
+- Przełącznik „Wycisz telefon” włącza własną regułę trybu „Nie przeszkadzać” podczas sesji. Domyślnie jest wyłączony.
+- Po rozłączeniu Panel usuwa swoją regułę. Dodano sprawdzanie stanu wyciszenia i usuwanie reguły po przerwanym połączeniu.
+- Włączenie tej funkcji wymaga dostępu do trybu „Nie przeszkadzać”. Może wyciszyć również ostrzeżenia Yanosika oraz alarmy.
+
+### Wygląd i informacje
+
+- Do wyboru są motywy żółty, niebieski i zielony.
+- Opcjonalne kolory dynamiczne pobierane z palety Androida 12+ lub z kolorów tapety na Androidzie 9–11. Gdy paleta jest niedostępna, zostaje poprzedni motyw.
+- Okno o autorze i wsparciu z przełącznikiem „Nie pokazuj ponownie”. Można je ponownie włączyć w ustawieniach. Kafelek omija to okno.
+- Miejsce na przyszły odnośnik PayPal pozostaje nieaktywne.
+
 ## 1.1 · 28 grudnia 2026
 
 Pierwsza wersja udostępniona w repozytorium.

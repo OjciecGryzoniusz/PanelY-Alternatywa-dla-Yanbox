@@ -1,0 +1,43 @@
+name: Wydanie Panelu Y 2.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wydania/v2.0/Panel-Y-2.0.apk'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: panel-y-wydanie-2-0
+  cancel-in-progress: false
+
+jobs:
+  wydanie:
+    if: github.repository == 'FroggySHV/Panel-Y---Alternative-for-Yanbox' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sprawdź podpisany instalator i opublikuj jedno wydanie
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag=v2.0
+          apk=Panel-Y-2.0.apk
+          pobierz() {
+            gh api --method GET "repos/$repo/contents/$1" -f ref="$GITHUB_SHA" -H "Accept: application/vnd.github.raw+json" > "$2"
+          }
+          pobierz "wydania/v2.0/$apk" "$apk"
+          pobierz "wydania/v2.0/SHA256.txt" SHA256.txt
+          pobierz RELEASE.md opis.md
+          echo "107300dcc61e3cc0beb5813c42945f68cea6149ed9283bcb85da56f33d9b0ceb  $apk" | sha256sum --check
+          sha256sum --check SHA256.txt
+          if [[ "$(gh api "repos/$repo/releases" --jq 'length')" == 0 ]]; then
+            gh release create "$tag" "$apk" SHA256.txt --target "$GITHUB_SHA" --repo "$repo" --title "Panel Y 2.0" --notes-file opis.md
+          fi
+          gh release download "$tag" --repo "$repo" --dir kontrola --pattern "$apk"
+          cmp "$apk" "kontrola/$apk"

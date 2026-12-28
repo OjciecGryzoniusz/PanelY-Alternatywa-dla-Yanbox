@@ -11,7 +11,7 @@ public final class Quick extends TileService {
         Tile tile = getQsTile();
         if (tile == null) return;
         boolean active = Link.state == Link.ON;
-        boolean busy = Link.state == Link.STARTING || Link.state == Link.CLOSING;
+        boolean busy = Link.state != Link.OFF && !active;
         tile.setLabel("Yanosik AA");
         tile.setState(busy ? Tile.STATE_UNAVAILABLE : active ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         String status = busy ? "Przełączanie…" : active ? "Połączono" : "Wyłączony";

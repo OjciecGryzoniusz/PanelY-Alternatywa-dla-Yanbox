@@ -1,0 +1,5 @@
+<resources>
+    <string name="project_author" translatable="false">FroggySHV</string>
+    <!-- Fill in only your verified PayPal.Me URL, then rebuild. Empty hides payments. -->
+    <string name="paypal_url" translatable="false"></string>
+</resources>

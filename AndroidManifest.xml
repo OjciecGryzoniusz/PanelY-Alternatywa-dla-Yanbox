@@ -1,9 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="2" android:versionName="1.1">
+    android:versionCode="3" android:versionName="2.0">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
     <queries>
         <package android:name="pl.neptis.yanosik.mobi.android"/>
         <provider android:authorities="androidx.car.app.connection"/>
@@ -19,12 +20,22 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/>
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.app.action.AUTOMATIC_ZEN_RULE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
         </activity>
         <activity android:name=".SwitchPanel" android:exported="false" android:launchMode="singleTop"
             android:excludeFromRecents="true" android:taskAffinity="pl.calisil.panel.toggle"/>
         <service android:name=".Link" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-controlled local binding to the installed navigation app for phone display mode until manually disconnected"/>
+        </service>
+        <service android:name=".Quiet" android:exported="true"
+            android:permission="android.permission.BIND_CONDITION_PROVIDER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.ConditionProviderService"/>
+            </intent-filter>
         </service>
         <service android:name=".Quick" android:exported="true" android:label="Yanosik AA"
             android:icon="@drawable/ic_gauge" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
