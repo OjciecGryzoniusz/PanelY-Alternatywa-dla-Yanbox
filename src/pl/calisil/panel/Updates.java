@@ -19,7 +19,7 @@ final class Updates {
     static boolean checking(Context c) { return running[channel(c)]; }
     static String installed(Context c) {
         try { return c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionName; }
-        catch(Exception e) { return "2.2-beta1"; }
+        catch(Exception e) { return "3.0-alpha1"; }
     }
     private static Versions cached(Context c) {
         return Versions.parse(Palette.prefs(c).getString("release."+channel(c),""));

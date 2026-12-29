@@ -25,7 +25,7 @@ final class StopBridge implements ServiceConnection {
     private StopBridge(Context c) {
         app=c.getApplicationContext();
         spec=new Shizuku.UserServiceArgs(new ComponentName(app,TripEnd.class))
-                .daemon(false).debuggable(false).processNameSuffix("tripEnd").version(6);
+                .daemon(false).debuggable(false).processNameSuffix("tripEnd").version(7);
     }
     private static void warn(Context c) {
         Toast.makeText(c,"Tryb AA rozłączony. Nie udało się zamknąć Yanosika. Sprawdź Shevery lub Shizuku.",Toast.LENGTH_LONG).show();

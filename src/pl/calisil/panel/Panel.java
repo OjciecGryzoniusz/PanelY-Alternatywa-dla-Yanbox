@@ -135,7 +135,7 @@ public class Panel extends Activity {
         TextView name=label("Panel Y",PAPER,25,true);
         name.setPadding(dp(11),0,0,0);
         add(row,name,0,-2,0,1);
-        TextView ver=label("2.2 beta 1",accent,13,true);
+        TextView ver=label("3.0 α1",accent,13,true);
         ver.setBackground(shape(Palette.mix(SURFACE,accent,12),11));
         ver.setPadding(dp(11),dp(5),dp(11),dp(5));
         add(row,ver,-2,-2,0,0);
@@ -922,7 +922,7 @@ public class Panel extends Activity {
         updating=true;popup.setChecked(showOnStart());dynamic.setChecked(Palette.dynamic(this));updating=false;
         dynamicHint.setText((Build.VERSION.SDK_INT>=31?"Akcent z palety Androida.":"Akcent z kolorów tapety.")+
                 (Palette.dynamic(this)?" Wybór motywu wyłączy kolory dynamiczne.":""));
-        diagnostic.setText("Panel Y 2.2 beta 1   /   Android "+Build.VERSION.RELEASE+
+        diagnostic.setText("Panel Y 3.0 α1   /   Android "+Build.VERSION.RELEASE+
                 (target.version==null?"":"\nYanosik "+target.version)+(target.service==null?"":"\n"+target.service));
     }
     private void toggleDrive() {

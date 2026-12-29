@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 3.0 alpha 1 · kompilacja 7
+
+- Analiza OBD i przygotowanie projektu na bazie wydania 2.2 beta 1.
+
 ## 2.2 beta 1 · 29 grudnia 2026
 
 - Start po podłączeniu ładowarki, radia Bluetooth lub obu urządzeń.

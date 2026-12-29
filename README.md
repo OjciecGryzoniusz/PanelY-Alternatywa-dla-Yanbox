@@ -36,7 +36,9 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 - [x] Ukryte tło dopasowane do koloru motywu.
 - [x] Przycisk „Dane OBD2” z zapowiedzią obsługi adapterów.
 
-### 3.0 · W planach
+### 3.0 · Prace na gałęzi feature/obd-diagnostics
+
+- [x] Integracja funkcji 2.2 i analiza OBD
 
 - [ ] Obsługa adapterów OBD2 przez Bluetooth i USB.
 - [ ] Odczyt i wyświetlanie danych samochodu w Panelu Y.

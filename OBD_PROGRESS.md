@@ -1,0 +1,27 @@
+# Panel Y · stan prac nad OBD
+
+Gałąź `feature/obd-diagnostics` bazuje na wydaniu 2.2 beta 1 z `581c19a8e905af6d44100adbfb66f881fc9e8501`. GitHub wskazał publiczną widoczność. Baza aplikacji to lokalna 2.2 beta 1, pakiet `pl.calisil.panel`, minSdk 28. Wersja rozwojowa 3.0 alpha 1 ma versionCode 7. Na main opublikowano osobno 2.2 beta 1.
+
+## Wznowienie
+
+Otwórz projekt w Android Studio z JDK 17 i SDK 35. Uruchom `sh tests/run.sh` oraz `gradle assembleDebug` (Gradle 8.9). Podpis wydania jest poza projektem. Przed wysłaniem gałęzi sprawdź widoczność repozytorium i aktualny stan main. Nie dołączaj pliku wzorcowego, kluczy ani danych z samochodu.
+
+## Kolejność
+
+1. Analiza i integracja 2.2.
+2. Protokół, dekodery, symulacja.
+3. Transport i przechowywanie danych.
+4. Usługa i integracja AA.
+5. Panel, rejestrator, eksport.
+6. Regresja, raport i przygotowanie do integracji.
+
+## Dziennik
+
+
+### Integracja funkcji 2.2 i analiza OBD
+
+Przeniesiono funkcje wydania testowego 2.2. Zestawiono możliwości aplikacji referencyjnej.
+
+Regresja logiki 2.2 w tests/run.sh. Drzewo źródłowe bazowego commitu potwierdzone po identyfikatorze Git. Zbudowano APK i zweryfikowano podpis.
+
+Kolejny krok obejmuje protokół i dekodery. Zobacz docs/ANALIZA-OBD.md.
