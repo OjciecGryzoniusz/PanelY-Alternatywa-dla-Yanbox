@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 2.2 beta 1 · 29 grudnia 2026
+
+- Start po podłączeniu ładowarki, radia Bluetooth lub obu urządzeń.
+- Ustawienia jasności, obrotu i opóźnienia rozłączenia.
+- Sprawdzanie aktualizacji, nowe motywy i opcjonalne zamykanie Yanosika.
+
 ## 2.1 beta 1 · 29 grudnia 2026
 
 - Poprawiono powrót do Yanosika po odliczaniu.

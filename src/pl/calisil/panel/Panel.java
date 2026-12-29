@@ -11,6 +11,8 @@ import android.os.*;
 import android.provider.Settings;
 import android.view.*;
 import android.widget.*;
+import android.bluetooth.BluetoothDevice;
+import rikka.shizuku.Shizuku;
 
 public class Panel extends Activity {
     private static final int PAPER=0xfff6f7fa, MUTED=0xffb7bec9, BASE=0xff0f1217,
@@ -24,6 +26,34 @@ public class Panel extends Activity {
     private Switch silence,popup,dynamic,charge;
     private TextView chargeHint,returnHint,grant,summary,permissionButton;
     private boolean powerNext,rescueNext,manualAfterGrant,chargerAfterGrant;
+    private static final String[] PAGES={"Ustawienia","Automatyka","Ekran","Podczas jazdy","Wygląd","Szybkie ustawienia","Aktualizacje"};
+    private static final int AUTOMATION=1, SCREEN=2, DRIVE=3, LOOK=4, QUICK=5, RELEASES=6;
+    private static final int BT_REQUEST=43;
+    private int section, taps, selecting=-1;
+    private boolean screenWaiting, pickNext, rats, forceRequested;
+    private TextView ruleButton, radioButton, graceButton, forceHint, screenHint, writeGrant, updateMessage,
+            checkButton, releaseButton, updateBanner, autoSummary, screenSummary, releaseSummary;
+    private Switch force;
+    private final Shizuku.OnBinderReceivedListener binderReady=this::render;
+    private final Shizuku.OnBinderDeadListener binderLost=this::render;
+    private final Shizuku.OnRequestPermissionResultListener bridgeResult=(request,result)->{
+        if(request!=StopBridge.REQUEST || !forceRequested) return;
+        forceRequested=false;
+        boolean granted=result==PackageManager.PERMISSION_GRANTED && StopBridge.permitted();
+        prefs().edit().putBoolean("force.stop",granted).apply();
+        if(!granted) toast("Nie przyznano dostępu. Panel rozłączy tylko widok AA.");
+        render();
+    };
+    private boolean ratsOn() { return prefs().getBoolean("ratsUnlocked",false) && prefs().getBoolean("rats",false); }
+    private void logoTapped() {
+        if(++taps<7) return;
+        taps=0;
+        boolean on=!ratsOn();
+        prefs().edit().putBoolean("ratsUnlocked",true).putBoolean("rats",on).apply();
+        if(about!=null) about.dismiss();
+        retheme();
+        toast(on?"Szczurki na pokładzie! Tło znajdziesz w ustawieniach wyglądu.":"Szczurki wróciły do norki.");
+    }
     private boolean settings() { return this instanceof Options; }
     private SeekBar delay;
     private AlertDialog about;
@@ -85,7 +115,7 @@ public class Panel extends Activity {
         b.setOnClickListener(v->task.run()); add(parent,b,top); return b;
     }
     private LinearLayout card(LinearLayout parent,int bg,int top) {
-        LinearLayout c=box(false); c.setBackground(shape(bg,21)); c.setPadding(dp(16),dp(15),dp(16),dp(16));
+        LinearLayout c=box(false); c.setBackground(shape(rats?(bg&0xffffff)|0xd9000000:bg,21)); c.setPadding(dp(16),dp(15),dp(16),dp(16));
         add(parent,c,top); return c;
     }
     private void line(LinearLayout parent) {
@@ -94,14 +124,18 @@ public class Panel extends Activity {
     }
     private void heading(LinearLayout parent) {
         LinearLayout row=box(true);
+        if(rats) row.setBackground(shape(0xcf0f1217,21));
         ImageView mark=new ImageView(this);
         mark.setImageResource(R.drawable.ic_gauge); mark.setColorFilter(INK);
         mark.setBackground(shape(accent,24)); mark.setPadding(dp(7),dp(7),dp(7),dp(7));
+        mark.setContentDescription("Logo Panelu Y");
+        mark.setOnClickListener(v->logoTapped());
+        mark.setFocusable(true);
         add(row,mark,dp(39),dp(39),0,0);
         TextView name=label("Panel Y",PAPER,25,true);
         name.setPadding(dp(11),0,0,0);
         add(row,name,0,-2,0,1);
-        TextView ver=label("2.1 beta",accent,13,true);
+        TextView ver=label("2.2 beta 1",accent,13,true);
         ver.setBackground(shape(Palette.mix(SURFACE,accent,12),11));
         ver.setPadding(dp(11),dp(5),dp(11),dp(5));
         add(row,ver,-2,-2,0,0);
@@ -123,7 +157,10 @@ public class Panel extends Activity {
         accent=Palette.accent(this);
         getWindow().setStatusBarColor(BASE); getWindow().setNavigationBarColor(BASE);
         scroll=new ScrollView(this);
-        scroll.setFillViewport(true); scroll.setBackgroundColor(BASE);
+        scroll.setFillViewport(true);
+        rats=ratsOn();
+        if(rats) scroll.setBackground(new RatBackground(getResources(),BASE,accent));
+        else scroll.setBackgroundColor(BASE);
         scroll.setOnApplyWindowInsetsListener((v,insets)->{
             v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
                     insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
@@ -154,31 +191,104 @@ public class Panel extends Activity {
         summary=text(shortcuts,"",MUTED,14,false,8);
         button(shortcuts,"Ustawienia",false,14,()->startActivity(new Intent(this,Options.class)));
         permissionButton=button(root,"Zezwól na automatyczny powrót",false,12,()->overlay(false,false));
-        text(root,"Zmieniaj widok na postoju. Po starcie sprawdź GPS i dźwięk w Yanosiku.",MUTED,14,false,16);
+        updateBanner=button(root,"",false,12,()->page(RELEASES));
+        updateBanner.setVisibility(View.GONE);
+        entry(root,"Dane OBD2","Bluetooth i USB  ·  w planach na 3.0",this::obd,14);
+        TextView foot=text(root,"Zmieniaj widok na postoju. Po starcie sprawdź GPS i dźwięk w Yanosiku.",MUTED,14,false,16);
+        if(rats) {
+            foot.setPadding(dp(9),dp(7),dp(9),dp(7));
+            foot.setBackground(shape(0xe60f1217,12));
+            root.setPadding(root.getPaddingLeft(),dp(20),root.getPaddingRight(),dp(96));
+        }
+    }
+    private void obd() {
+        new AlertDialog.Builder(this).setTitle("Dane OBD2")
+            .setMessage("W wersji 3.0 planuję obsługę adapterów Bluetooth i USB. Tu będzie można wybrać adapter i sprawdzić dane auta. W tej wersji Panel Y nie łączy się z samochodem.")
+            .setPositiveButton("Rozumiem",null).show();
+    }
+    private TextView entry(LinearLayout parent,String name,String hint,Runnable select,int top) {
+        LinearLayout row=box(true);
+        row.setPadding(dp(16),dp(13),dp(14),dp(13));
+        row.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff),
+                shape(rats?0xd91d222b:SURFACE,18),null));
+        LinearLayout content=box(false);
+        text(content,name,PAPER,17,true,0);
+        TextView sub=text(content,hint,MUTED,14,false,4);
+        add(row,content,0,-2,0,1);
+        TextView chevron=label("›",accent,28,true); chevron.setGravity(Gravity.CENTER);
+        chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        add(row,chevron,dp(22),-2,0,0);
+        row.setFocusable(true);
+        row.setOnClickListener(v->select.run());
+        add(parent,row,top);
+        return sub;
+    }
+    private void page(int index) {
+        startActivity(new Intent(this,Options.class).putExtra("section",index));
+    }
+    private void menu(LinearLayout root) {
+        autoSummary=entry(root,PAGES[AUTOMATION],"",()->page(AUTOMATION),17);
+        screenSummary=entry(root,PAGES[SCREEN],"",()->page(SCREEN),10);
+        entry(root,PAGES[DRIVE],"Czas na start i wyciszenie telefonu",()->page(DRIVE),10);
+        entry(root,PAGES[LOOK],"Motyw, kolory i opis projektu",()->page(LOOK),10);
+        entry(root,PAGES[QUICK],"Kafelek Yanosik AA",()->page(QUICK),10);
+        releaseSummary=entry(root,PAGES[RELEASES],"",()->page(RELEASES),10);
     }
     private void makeOptions(LinearLayout root) {
         LinearLayout row=box(true);
+        if(rats) row.setBackground(shape(0xcf0f1217,15));
         TextView back=label("‹",accent,33,true);
-        back.setContentDescription("Wróć do panelu");
+        back.setContentDescription(section==0?"Wróć do panelu":"Wróć do ustawień");
         back.setGravity(Gravity.CENTER);
         back.setBackground(shape(Palette.mix(SURFACE,accent,7),14));
         back.setOnClickListener(v->finish());
         add(row,back,dp(48),dp(48),0,0);
-        TextView h=label("Ustawienia",PAPER,25,true);
+        TextView h=label(PAGES[section],PAPER,section==QUICK?22:25,true);
         h.setPadding(dp(13),0,0,0); add(row,h,0,-2,0,1);
         add(root,row,0);
-        text(root,"Uruchamianie",PAPER,19,true,20);
-        LinearLayout automation=card(root,SURFACE,10);
-        charge=toggle(automation,"Steruj ładowarką",PowerWatch.enabled(this),0,(v,on)->changePower(on));
-        text(automation,"Podłącz zasilanie, aby włączyć widok AA. Odłączenie kończy tylko sesję uruchomioną ładowarką.",MUTED,14,false,0);
-        chargeHint=text(automation,"",accent,14,true,10);
+        switch(section) {
+            case AUTOMATION: automation(root); break;
+            case SCREEN: display(root); break;
+            case DRIVE: driving(root); break;
+            case LOOK: appearance(root); break;
+            case QUICK: quickSettings(root); break;
+            case RELEASES: releases(root); break;
+            default: menu(root);
+        }
+    }
+    private void automation(LinearLayout root) {
+        LinearLayout automation=card(root,SURFACE,17);
+        charge=toggle(automation,"Włącz automatykę",PowerWatch.enabled(this),0,(v,on)->changePower(on));
+        chargeHint=text(automation,"",accent,14,true,2);
+        line(automation);
+        text(automation,"Uruchom widok AA po podłączeniu",PAPER,15,true,14);
+        ruleButton=button(automation,"",false,10,()->choice("Warunek startu",DriveRules.MODES,
+                PowerWatch.mode(this),m->{
+                    if(m==DriveRules.CABLE) storeRule(m,null);
+                    else pickRadio(m);
+                }));
+        radioButton=button(automation,"",false,7,()->pickRadio(PowerWatch.mode(this)));
+        text(automation,"Po utracie połączenia",PAPER,15,true,16);
+        graceButton=button(automation,"",false,10,()->number("Opóźnienie w sekundach",0,120,
+                PowerWatch.delay(this),n->{
+                    prefs().edit().putInt("grace",n).apply(); render();
+                }));
+        text(automation,"Powrót połączenia anuluje odliczanie. Sesję uruchomioną ręcznie kończysz sam.",MUTED,14,false,9);
         if (Build.VERSION.SDK_INT>=29) {
             line(automation);
             text(automation,"Powrót do Yanosika",PAPER,16,true,14);
             returnHint=text(automation,"",MUTED,14,false,5);
             grant=button(automation,"Zezwól na powrót",false,10,()->overlay(false,false));
         }
-        text(root,"Szybkie ustawienia",PAPER,19,true,21);
+        LinearLayout stop=card(root,SURFACE,13);
+        force=toggle(stop,"Zamknij też Yanosika",StopBridge.enabled(this),0,(v,on)->requestStop(on));
+        text(stop,"Po automatycznym rozłączeniu wymuś zatrzymanie aplikacji. To przerywa trasę i ostrzeżenia.",MUTED,14,false,2);
+        forceHint=text(stop,"",accent,14,true,9);
+        text(stop,"Tylko ta opcja wymaga Shevery (zalecane) lub Shizuku. Uruchom usługę, włącz przełącznik i zezwól Panelowi Y na dostęp.",MUTED,14,false,8);
+        button(stop,"Konfiguracja Shevery",false,11,()->web("https://hmndev-tech.github.io/shevery/#setup"));
+        button(stop,"Konfiguracja Shizuku",false,8,()->web("https://shizuku.rikka.app/guide/setup/"));
+    }
+    private void quickSettings(LinearLayout root) {
         LinearLayout quick=card(root,SURFACE,10);
         text(quick,"Kafelek Yanosik AA",PAPER,16,true,0);
         if (Build.VERSION.SDK_INT>=33) {
@@ -187,7 +297,8 @@ public class Panel extends Activity {
         } else {
             text(quick,"Rozwiń pasek dwa razy. Dotknij ołówka i przeciągnij „Yanosik AA” do aktywnych kafelków.",MUTED,14,false,6);
         }
-        text(root,"Podczas jazdy",PAPER,19,true,21);
+    }
+    private void driving(LinearLayout root) {
         LinearLayout drive=card(root,SURFACE,10);
         silence=toggle(drive,"Wycisz telefon",Quiet.enabled(this),0,(v,on)->changeSound(on));
         audioHint=text(drive,"",MUTED,14,false,0);
@@ -213,7 +324,8 @@ public class Panel extends Activity {
         });
         add(drive,delay,-1,dp(44),1,0);
         text(drive,"Jeśli zostaje mapa, wydłuż czas. Przy 0 s Panel pomija wstępne otwarcie.",MUTED,14,false,0);
-        text(root,"Wygląd",PAPER,19,true,21);
+    }
+    private void appearance(LinearLayout root) {
         LinearLayout colors=card(root,SURFACE,10);
         dynamic=toggle(colors,"Kolory dynamiczne",Palette.dynamic(this),0,(v,on)->{
             prefs().edit().putBoolean("dynamic",on).apply();
@@ -245,12 +357,22 @@ public class Panel extends Activity {
             if (i<Palette.ACCENTS.length-1) add(swatches,new View(this),dp(6),dp(1),0,0);
         }
         line(colors);
+        if(prefs().getBoolean("ratsUnlocked",false)) {
+            toggle(colors,"Kontury szczurków",rats,6,(v,on)->{
+                prefs().edit().putBoolean("rats",on).apply(); retheme();
+            });
+            text(colors,"Kolor konturów zmienia się razem z motywem.",MUTED,14,false,0);
+            line(colors);
+        }
         popup=toggle(colors,"Pokaż opis przy starcie",showOnStart(),8,
                 (v,on)->prefs().edit().putBoolean("showAbout",on).apply());
         button(colors,"O projekcie i wsparciu",false,5,this::showAbout);
         diagnostic=text(root,"",0xff9fa9b7,12,false,19);
         diagnostic.setTextIsSelectable(true);
-        button(root,"Wróć do panelu",false,14,this::finish);
+        if(rats) {
+            diagnostic.setPadding(dp(7),dp(6),dp(7),dp(6));
+            diagnostic.setBackground(shape(0xe60f1217,9));
+        }
     }
     private void retheme() { makeUi(); render(); }
     private void refreshWallpaper() {
@@ -331,6 +453,198 @@ public class Panel extends Activity {
         Link.syncSound();
         render();
     }
+    private interface SetNumber { void select(int value); }
+    private void choice(String title,String[] names,int selected,SetNumber listener) {
+        new AlertDialog.Builder(this).setTitle(title).setSingleChoiceItems(names,selected,(d,index)->{
+            d.dismiss();listener.select(index);
+        }).setNegativeButton("Anuluj",null).show();
+    }
+    private void number(String title,int min,int max,int value,SetNumber listener) {
+        LinearLayout box=box(false);
+        box.setPadding(dp(18),dp(15),dp(18),dp(4));
+        LinearLayout counter=box(true);
+        add(box,counter,0);
+        SeekBar scale=new SeekBar(this);
+        scale.setMax(max-min);
+        scale.setProgress(value-min);
+        scale.setThumbTintList(ColorStateList.valueOf(accent));
+        scale.setProgressTintList(ColorStateList.valueOf(accent));
+        scale.setContentDescription(title);
+        TextView valueLabel=label(String.valueOf(value),PAPER,25,true);
+        valueLabel.setGravity(Gravity.CENTER);
+        TextView less=step("−","Zmniejsz o jeden",()->scale.setProgress(scale.getProgress()-1));
+        TextView more=step("+","Zwiększ o jeden",()->scale.setProgress(scale.getProgress()+1));
+        add(counter,less,dp(54),dp(48),0,0);
+        add(counter,valueLabel,0,-2,0,1);
+        add(counter,more,dp(54),dp(48),0,0);
+        add(box,scale,-1,dp(48),4,0);
+        scale.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s,int i,boolean user) {
+                valueLabel.setText(String.valueOf(min+i));
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) { }
+            @Override public void onStopTrackingTouch(SeekBar s) { }
+        });
+        LinearLayout ends=box(true);
+        ends.setPadding(dp(13),0,dp(13),0);
+        add(ends,label(String.valueOf(min),MUTED,13,false),0,-2,0,1);
+        add(ends,label(String.valueOf(max),MUTED,13,false),-2,-2,0,0);
+        add(box,ends,0);
+        new AlertDialog.Builder(this).setTitle(title).setView(box).setNegativeButton("Anuluj",null)
+            .setPositiveButton("Zapisz",(d,k)->listener.select(min+scale.getProgress())).show();
+    }
+    private TextView step(String symbol,String description,Runnable click) {
+        TextView b=label(symbol,accent,24,true);
+        b.setGravity(Gravity.CENTER); b.setContentDescription(description);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff),shape(SURFACE,14),null));
+        b.setFocusable(true);
+        b.setOnClickListener(v->click.run());
+        return b;
+    }
+    private void web(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url))); }
+        catch(RuntimeException e) { toast("Nie udało się otworzyć przeglądarki."); }
+    }
+    private void storeRule(int mode,BluetoothDevice device) {
+        if(Link.fromPower()) {toast("Najpierw zakończ sesję automatyczną.");return;}
+        SharedPreferences.Editor change=prefs().edit().putInt("rule",mode);
+        if(device!=null) {
+            if(!Radio.allowed(this)) {toast("Brak dostępu do Bluetooth.");return;}
+            change.putString("radio.address",device.getAddress()).putString("radio.name",Radio.name(device));
+        } else change.remove("radio.address").remove("radio.name");
+        change.apply();
+        PowerWatch.reload(this);
+        render();
+    }
+    private void pickRadio(int mode) {
+        selecting=mode;
+        if(!Radio.allowed(this)) {
+            requestPermissions(new String[]{Radio.PERMISSION},BT_REQUEST);
+            return;
+        }
+        java.util.List<BluetoothDevice> devices=Radio.paired(this);
+        if(devices.isEmpty()) {
+            new AlertDialog.Builder(this).setTitle("Wybierz radio")
+                .setMessage("Włącz Bluetooth i sparuj radio w ustawieniach telefonu. Wróć tutaj, aby wybrać je z listy.")
+                .setNegativeButton("Anuluj",null).setPositiveButton("Bluetooth",(d,k)->{
+                    try { pickNext=true;startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); }
+                    catch(RuntimeException e) {pickNext=false;toast("Otwórz ustawienia Bluetooth telefonu.");}
+                }).show();
+            return;
+        }
+        String[] names=new String[devices.size()];
+        int current=-1;
+        for(int i=0;i<devices.size();i++) {
+            BluetoothDevice device=devices.get(i);
+            String address=device.getAddress();
+            names[i]=Radio.name(device)+Radio.suffix(address);
+            if(address.equals(PowerWatch.device(this))) current=i;
+        }
+        choice("Sparowane urządzenia",names,current,i->storeRule(mode,devices.get(i)));
+    }
+    private void requestStop(boolean on) {
+        if(!on) {
+            prefs().edit().putBoolean("force.stop",false).apply();
+            forceRequested=false;
+            StopBridge.cancel();render();return;
+        }
+        render();
+        if(!StopBridge.available()) {toast("Najpierw uruchom Shevery lub Shizuku.");return;}
+        new AlertDialog.Builder(this).setTitle("Wymuszać zatrzymanie?")
+            .setMessage("Po utracie warunku startu i upływie ustawionego czasu Panel Y zatrzyma Yanosika, także jego nawigację i ostrzeżenia. Opcja dotyczy tylko jazdy uruchomionej automatycznie.")
+            .setNegativeButton("Anuluj",null).setPositiveButton("Włącz",(d,k)->{
+                if(StopBridge.permitted()) {
+                    prefs().edit().putBoolean("force.stop",true).apply();render();
+                } else {
+                    try { forceRequested=true;Shizuku.requestPermission(StopBridge.REQUEST); }
+                    catch(RuntimeException e) {forceRequested=false;toast("Sprawdź dostęp w Shevery lub Shizuku.");}
+                }
+            }).show();
+    }
+    private String clockLabel(boolean day) {
+        int time=ScreenPolicy.time(this,day);
+        return String.format(java.util.Locale.ROOT,"%02d:%02d",time/60,time%60);
+    }
+    private void display(LinearLayout root) {
+        LinearLayout c=card(root,SURFACE,17);
+        text(c,"Na czas działania widoku AA",PAPER,17,true,2);
+        text(c,"Zmiany dotyczą całego telefonu. Po rozłączeniu Panel Y przywróci poprzednie ustawienia.",MUTED,14,false,6);
+        screenHint=text(c,"",accent,14,true,10);
+        writeGrant=button(c,"Zezwól na zmianę ustawień",false,10,this::writePermission);
+        line(c);
+        text(c,"Automatyczny obrót",PAPER,16,true,15);
+        button(c,ScreenPolicy.ROTATION[ScreenPolicy.rotate(this)],false,10,
+                ()->choice("Automatyczny obrót",ScreenPolicy.ROTATION,ScreenPolicy.rotate(this),i->configure("rotation",i)));
+        text(c,"Jasność",PAPER,16,true,17);
+        button(c,ScreenPolicy.LIGHT[ScreenPolicy.light(this)],false,10,
+                ()->choice("Jasność ekranu",ScreenPolicy.LIGHT,ScreenPolicy.light(this),i->{
+                    if(i==1 && !getPackageManager().hasSystemFeature(PackageManager.FEATURE_SENSOR_LIGHT)) {
+                        toast("Brak czujnika światła. Możesz wybrać harmonogram.");
+                        return;
+                    }
+                    configure("light",i);
+                }));
+        if(ScreenPolicy.light(this)==1) text(c,"Jasność dobiera Android na podstawie czujnika światła.",MUTED,14,false,9);
+        if(ScreenPolicy.light(this)==2) {
+            LinearLayout time=card(root,SURFACE,13);
+            text(time,"Harmonogram",PAPER,17,true,0);
+            text(time,"Dotknij godziny lub procentu, żeby zmienić wartość.",MUTED,14,false,6);
+            periodRow(time,true);
+            periodRow(time,false);
+        }
+    }
+    private void periodRow(LinearLayout parent,boolean day) {
+        String name=day?"Dzień":"Noc";
+        LinearLayout row=box(true);
+        add(parent,row,11);
+        add(row,label(name,PAPER,15,true),0,-2,0,1);
+        LinearLayout start=box(false), brightness=box(false);
+        add(row,start,0,-2,0,1.3f); add(row,new View(this),dp(7),1,0,0); add(row,brightness,0,-2,0,1.1f);
+        TextView time=button(start,clockLabel(day),false,0,()->{
+            int from=ScreenPolicy.time(this,day);
+            new TimePickerDialog(this,(v,h,m)->{
+                if(h*60+m==ScreenPolicy.time(this,!day)) {toast("Wybierz dwie różne godziny.");return;}
+                configure(day?"day.begin":"night.begin",h*60+m);
+            },from/60,from%60,true).show();
+        });
+        time.setContentDescription(name+" od "+clockLabel(day));
+        TextView light=button(brightness,ScreenPolicy.percent(this,day)+"%",false,0,
+                ()->number(name+" · jasność (%)",5,100,ScreenPolicy.percent(this,day),
+                    value->configure(day?"day.light":"night.light",value)));
+        light.setContentDescription(name+" · jasność "+ScreenPolicy.percent(this,day)+"%");
+    }
+    private void configure(String key,int v) {
+        prefs().edit().putInt(key,v).apply();
+        ScreenPolicy.applyChanges(this);retheme();
+        if(ScreenPolicy.configured(this) && !ScreenPolicy.allowed(this)) {
+            new AlertDialog.Builder(this).setTitle("Zezwolić na zmianę ustawień?")
+                .setMessage("Aby zmieniać obrót lub jasność razem z usługą, włącz dla Panelu Y zgodę na modyfikację ustawień systemowych.")
+                .setPositiveButton("Ustawienia",(d,k)->writePermission()).setNegativeButton("Później",null).show();
+        }
+    }
+    private void writePermission() {
+        try {
+            screenWaiting=true;
+            startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,Uri.parse("package:"+getPackageName())));
+        } catch(RuntimeException e) { screenWaiting=false; toast("Wyszukaj w telefonie „Modyfikacja ustawień systemowych”."); }
+    }
+    private void releases(LinearLayout root) {
+        LinearLayout c=card(root,SURFACE,17);
+        text(c,"Panel Y  ·  "+Updates.installed(this),PAPER,17,true,1);
+        text(c,"Kanał wydań",MUTED,14,false,15);
+        String[] channels={"Stabilne","Stabilne i beta"};
+        int selected=Updates.beta(this)?1:0;
+        button(c,channels[selected],false,7,()->choice("Kanał wydań",channels,selected,i->{
+            prefs().edit().putBoolean("includeBeta",i==1).apply();retheme();
+        }));
+        toggle(c,"Sprawdzaj przy otwarciu",Updates.automatic(this),9,
+                (v,on)->prefs().edit().putBoolean("autoUpdates",on).apply());
+        text(c,"Najwyżej raz dziennie przy otwarciu panelu. Sprawdzenie pobiera listę wydań z GitHuba. Sam decydujesz o pobraniu APK.",MUTED,14,false,1);
+        line(c);
+        updateMessage=text(c,"",accent,15,true,14);
+        checkButton=button(c,"Sprawdź teraz",true,14,()->Updates.check(this,true));
+        releaseButton=button(c,"Otwórz GitHub",false,9,()->web(Updates.url(this)));
+    }
     private void changePower(boolean enable) {
         if (!enable) {
             PowerWatch.disable(this);
@@ -340,15 +654,27 @@ public class Panel extends Activity {
         updating=true; charge.setChecked(false); updating=false;
         Target t=new Target(this);
         if (t.error!=null) { toast(t.error); return; }
-        new AlertDialog.Builder(this).setTitle("Uruchamiać po podłączeniu?")
-            .setMessage("Od następnego podłączenia Panel Y otworzy Yanosika po odblokowaniu telefonu. Zmiana widoku może przerwać trasę. Po odłączeniu Panel rozłączy tryb AA. W tle będzie działać usługa z powiadomieniem.")
+        if(!validRule()) return;
+        new AlertDialog.Builder(this).setTitle("Włączyć automatykę?")
+            .setMessage("Warunek startu  ·  "+PowerWatch.description(this)+".\n\nPanel Y otworzy Yanosika na odblokowanym telefonie. Zmiana widoku może przerwać trasę. Po utracie połączenia rozłączy widok AA po "+PowerWatch.delay(this)+" s. W tle będzie działać usługa z powiadomieniem.")
             .setNegativeButton("Anuluj",null)
             .setPositiveButton("Włącz",(d,k)->{
                 if (!PowerWatch.permitted(this)) overlay(false,true);
                 else enablePower();
             }).setOnCancelListener(d->render()).show();
     }
+    private boolean validRule() {
+        int mode=PowerWatch.mode(this);
+        if(mode==0) return true;
+        if(!Radio.allowed(this) || PowerWatch.device(this).isEmpty()) {
+            toast("Wybierz urządzenie Bluetooth, a potem włącz automatykę.");
+            pickRadio(mode);
+            return false;
+        }
+        return true;
+    }
     private void enablePower() {
+        if(!validRule()) return;
         Target t=new Target(this);
         if (t.error!=null) { toast(t.error); render(); return; }
         if (!PowerWatch.enable(this,t.version)) toast("Android nie pozwolił włączyć automatyki.");
@@ -384,6 +710,12 @@ public class Panel extends Activity {
     }
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
+        if(settings()) section=DriveRules.limit(getIntent().getIntExtra("section",0),0,PAGES.length-1);
+        if(section==AUTOMATION) {
+            Shizuku.addRequestPermissionResultListener(bridgeResult);
+            Shizuku.addBinderReceivedListener(binderReady);
+            Shizuku.addBinderDeadListener(binderLost);
+        }
         if (b==null) operation(getIntent());
         aboutNext=b==null ? launchFromIcon(getIntent()) && showOnStart() : b.getBoolean("about");
         if (b!=null) {
@@ -392,6 +724,10 @@ public class Panel extends Activity {
             policyWaiting=b.getBoolean("policyWaiting");
             manualAfterGrant=b.getBoolean("driveGrant");
             chargerAfterGrant=b.getBoolean("powerGrant");
+            screenWaiting=b.getBoolean("write");
+            selecting=b.getInt("selecting",-1);
+            pickNext=b.getBoolean("pick");
+            forceRequested=b.getBoolean("forceRequested");
         }
         makeUi();
     }
@@ -407,6 +743,10 @@ public class Panel extends Activity {
         b.putBoolean("policyWaiting",policyWaiting);
         b.putBoolean("driveGrant",manualAfterGrant);
         b.putBoolean("powerGrant",chargerAfterGrant);
+        b.putBoolean("write",screenWaiting);
+        b.putInt("selecting",selecting);
+        b.putBoolean("pick",pickNext);
+        b.putBoolean("forceRequested",forceRequested);
         b.putBoolean("about",about!=null && about.isShowing());
         super.onSaveInstanceState(b);
     }
@@ -414,7 +754,16 @@ public class Panel extends Activity {
         super.onResume();
         resumed=true;
         target=new Target(this);
-        if (Palette.accent(this)!=accent) makeUi();
+        if (Palette.accent(this)!=accent || rats!=ratsOn()) makeUi();
+        if(Link.state==Link.OFF) ScreenPolicy.recover(this);
+        if(screenWaiting) {
+            screenWaiting=false;
+            if(ScreenPolicy.allowed(this)) ScreenPolicy.applyChanges(this);
+            else toast("Bez zgody Panel nie zmieni ustawień ekranu.");
+        }
+        if(pickNext && selecting>0) {
+            pickNext=false;pickRadio(selecting);
+        }
         Link.watchers.add(observer);
         if (Link.state==Link.OFF && !Quiet.end(this)) error="Sprawdź regułę Panel Y w trybie Nie przeszkadzać.";
         if (policyWaiting) {
@@ -430,7 +779,7 @@ public class Panel extends Activity {
             if (chargerAfterGrant) {
                 chargerAfterGrant=false;
                 if (PowerWatch.permitted(this)) enablePower();
-                else toast("Brak zgody. Sterowanie ładowarką jest wyłączone.");
+                else toast("Brak zgody. Automatyka jest wyłączona.");
             }
             render(); refreshWallpaper();
             return;
@@ -451,6 +800,7 @@ public class Panel extends Activity {
         }
         if (Link.pending()) { wanted=Link.ON; auto=false; }
         if (aboutNext && wanted==NONE && Link.state==Link.OFF) showAbout();
+        if(launchFromIcon(getIntent()) && wanted==NONE) Updates.check(this,false);
         aboutNext=false;
         render();
         refreshWallpaper();
@@ -468,6 +818,11 @@ public class Panel extends Activity {
         super.onPause();
     }
     @Override protected void onDestroy() {
+        if(section==AUTOMATION) {
+            Shizuku.removeRequestPermissionResultListener(bridgeResult);
+            Shizuku.removeBinderReceivedListener(binderReady);
+            Shizuku.removeBinderDeadListener(binderLost);
+        }
         if (about!=null) about.dismiss();
         super.onDestroy();
     }
@@ -496,42 +851,78 @@ public class Panel extends Activity {
         open.setEnabled(Link.state!=Link.CLOSING && wanted!=Link.OFF);
         boolean permit=PowerWatch.permitted(this);
         permissionButton.setVisibility(permit?View.GONE:View.VISIBLE);
-        summary.setText("Czas na start  ·  "+sec+" s"+"\nŁadowarka  ·  "+(PowerWatch.enabled(this)?
-                PowerWatch.running()?permit?"automatycznie":"brak zgody":"uruchamianie…":"wyłączona")+
-                "\nWyciszenie  ·  "+(Quiet.enabled(this)?"włączone":"wyłączone"));
+        String autoLabel=!PowerWatch.enabled(this)?"wyłączona":!PowerWatch.running()?"uruchamianie…":
+                !permit || (PowerWatch.mode(this)!=0 && !Radio.allowed(this))?"brak zgody":PowerWatch.description(this);
+        summary.setText("Start  ·  "+sec+" s      Wyciszenie  ·  "+(Quiet.enabled(this)?"tak":"nie")+
+                "\nAutomatyka  ·  "+autoLabel+
+                (ScreenPolicy.pending(this) && !ScreenPolicy.allowed(this)?"\nEkran  ·  przywróć zgodę w ustawieniach":""));
+        updateBanner.setVisibility(Updates.newer(this)?View.VISIBLE:View.GONE);
+        updateBanner.setText("Dostępna aktualizacja Panelu Y");
         Link.ui.removeCallbacks(deliver);
         if ((wanted==Link.ON && (Link.state==Link.READY || Link.readyToOpen())) ||
                 (wanted==Link.OFF && Link.state==Link.OFF))
             Link.ui.postDelayed(deliver,Link.state==Link.READY?60:230);
     }
     private void renderOptions(int sec,boolean busy) {
-        boolean enabled=PowerWatch.enabled(this), permit=PowerWatch.permitted(this);
-        updating=true;
-        charge.setChecked(enabled);
-        updating=false;
-        String message=!enabled?"Automatyka jest wyłączona.":
-                !PowerWatch.running()?"Włączam nasłuchiwanie…":
-                !permit?"Do autostartu potrzebna jest zgoda poniżej.":
-                !PowerWatch.approved(this,target)?"Potwierdź wersję Yanosika, włączając widok AA ręcznie.":
-                Link.fromPower()?"Trwa sesja z ładowarki.":"Gotowe. Czekam na podłączenie.";
-        chargeHint.setText(message);
-        if (returnHint!=null) {
-            returnHint.setText(permit?"Zgoda na otwarcie Yanosika z tła jest aktywna.":
-                    "Jeśli po odliczaniu widać pulpit, włącz dla Panelu Y wyświetlanie nad innymi aplikacjami.");
-            grant.setVisibility(permit?View.GONE:View.VISIBLE);
-        }
+        if(section==0) {
+            autoSummary.setText(PowerWatch.enabled(this)?PowerWatch.description(this)+"  ·  "+PowerWatch.status(this):
+                    "Ładowarka, Bluetooth i rozłączanie");
+            screenSummary.setText(!ScreenPolicy.allowed(this) && (ScreenPolicy.pending(this) || ScreenPolicy.configured(this))?
+                "Ekran wymaga zgody Androida":"Autoobrót i jasność w trybie AA");
+            releaseSummary.setText(Updates.newer(this)?"Nowe wydanie na GitHubie":"GitHub  ·  "+(Updates.beta(this)?"stabilne i beta":"stabilne"));
+        } else if(section==AUTOMATION) {
+            boolean enabled=PowerWatch.enabled(this),permit=PowerWatch.permitted(this);
+            updating=true;
+            charge.setChecked(enabled);force.setChecked(StopBridge.enabled(this));
+            updating=false;
+            chargeHint.setText(enabled && !PowerWatch.approved(this,target)?
+                    "Potwierdź wersję Yanosika, włączając widok AA ręcznie.":PowerWatch.status(this));
+            ruleButton.setText(PowerWatch.description(this));
+            boolean locked=Link.fromPower();
+            ruleButton.setEnabled(!locked);ruleButton.setAlpha(locked?.6f:1f);
+            radioButton.setVisibility(PowerWatch.mode(this)!=0?View.VISIBLE:View.GONE);
+            radioButton.setText(Radio.allowed(this)?prefs().getString("radio.name","Wybierz radio")+
+                    Radio.suffix(PowerWatch.device(this)):"Zezwól na Bluetooth");
+            radioButton.setEnabled(!locked);radioButton.setAlpha(locked?.6f:1f);
+            graceButton.setText(PowerWatch.delay(this)==0?"Rozłącz od razu":"Rozłącz po "+PowerWatch.delay(this)+" s");
+            graceButton.setEnabled(!locked);graceButton.setAlpha(locked?.6f:1f);
+            if(returnHint!=null) {
+                returnHint.setText(permit?"Zgoda na otwarcie Yanosika z tła jest aktywna.":
+                        "Aby Yanosik wrócił na ekran po odliczaniu, zezwól na wyświetlanie nad innymi aplikacjami.");
+                grant.setVisibility(permit?View.GONE:View.VISIBLE);
+            }
+            forceHint.setText(!StopBridge.available()?"Usługa Shevery lub Shizuku jest niedostępna.":
+                    StopBridge.permitted()?"Dostęp przyznany.":"Usługa działa. Brak zgody dla Panelu Y.");
+        } else if(section==SCREEN) {
+            boolean ok=ScreenPolicy.allowed(this);
+            boolean needs=ScreenPolicy.configured(this) || ScreenPolicy.pending(this);
+            screenHint.setText(!ok && ScreenPolicy.pending(this)?"Przywróć zgodę, aby odzyskać poprzednie ustawienia.":
+                !needs?"Używam ustawień telefonu.":!ok?"Brakuje zgody Androida.":Link.state==Link.ON && !Link.pending()?
+                "Usługa AA jest połączona.":"Zmiany zostaną zastosowane po starcie usługi.");
+            writeGrant.setVisibility(ok || !needs?View.GONE:View.VISIBLE);
+        } else if(section==RELEASES) {
+            updateMessage.setText(Updates.message(this));
+            checkButton.setEnabled(!Updates.checking(this));
+            releaseButton.setText(Updates.newer(this)?"Otwórz nowe wydanie":"Wszystkie wydania na GitHubie");
+        } else if(section==DRIVE) renderDrive(sec,busy);
+        else if(section==LOOK) renderLook();
+    }
+    private void renderDrive(int sec,boolean busy) {
         delayLabel.setText(sec+" s");
         delay.setEnabled(!busy);
         updating=true;
-        silence.setChecked(Quiet.enabled(this)); popup.setChecked(showOnStart()); dynamic.setChecked(Palette.dynamic(this));
+        silence.setChecked(Quiet.enabled(this));
         updating=false;
         audioHint.setTextColor(Quiet.enabled(this)?WARN:MUTED);
         audioHint.setText(Quiet.enabled(this)?
                 "Nie przeszkadzać może wyciszyć też alarmy i ostrzeżenia Yanosika. Po rozłączeniu Panel usunie swoją regułę.":
                 "Włącz tryb Nie przeszkadzać razem z widokiem AA. Wyciszy też multimedia, alarmy i ostrzeżenia Yanosika.");
+    }
+    private void renderLook() {
+        updating=true;popup.setChecked(showOnStart());dynamic.setChecked(Palette.dynamic(this));updating=false;
         dynamicHint.setText((Build.VERSION.SDK_INT>=31?"Akcent z palety Androida.":"Akcent z kolorów tapety.")+
-                (Palette.dynamic(this)?" Wybór motywu wyłączy automatykę.":""));
-        diagnostic.setText("Panel Y 2.1 beta 1   /   Android "+Build.VERSION.RELEASE+
+                (Palette.dynamic(this)?" Wybór motywu wyłączy kolory dynamiczne.":""));
+        diagnostic.setText("Panel Y 2.2 beta 1   /   Android "+Build.VERSION.RELEASE+
                 (target.version==null?"":"\nYanosik "+target.version)+(target.service==null?"":"\n"+target.service));
     }
     private void toggleDrive() {
@@ -566,6 +957,11 @@ public class Panel extends Activity {
             if (Link.state==Link.OFF) {
                 if (resumed) toggleDrive(); else auto=true;
             }
+        }
+        if (code==BT_REQUEST && selecting>0) {
+            if(Radio.allowed(this)) {
+                if(resumed) pickRadio(selecting);else pickNext=true;
+            } else toast("Brak dostępu do Bluetooth. Pozostałe ustawienia bez zmian.");
         }
         if (code==42 && needsNotifications()) toast("Bez powiadomień nie zobaczysz przycisku awaryjnego startu.");
     }

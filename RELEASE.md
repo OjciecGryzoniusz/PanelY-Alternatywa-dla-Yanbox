@@ -1,3 +1,3 @@
-- Poprawiono powrót do Yanosika po odliczaniu.
-- Dodano osobne menu ustawień.
-- Ładowarka może teraz włączać i wyłączać tryb AA.
+- Start po podłączeniu ładowarki, radia Bluetooth lub obu urządzeń.
+- Ustawienia jasności, obrotu i opóźnienia rozłączenia.
+- Sprawdzanie aktualizacji, nowe motywy i opcjonalne zamykanie Yanosika.

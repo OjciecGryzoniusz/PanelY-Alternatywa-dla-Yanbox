@@ -1,0 +1,51 @@
+name: Panel Y 2.2 beta 1
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/wydanie-2-2-beta1.yml'
+      - 'wydania/v2.2-beta1/Panel-Y-2.2-beta1.apk'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: panel-y-wydanie-2-2-beta1
+  cancel-in-progress: false
+
+jobs:
+  wydanie:
+    if: github.repository_id == '1515182709' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sprawdź APK i opublikuj wersję beta
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag=v2.2-beta1
+          apk=Panel-Y-2.2-beta1.apk
+          pobierz() {
+            gh api "repos/$repo/contents/$1?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$2"
+          }
+          pobierz "wydania/$tag/$apk" "$apk"
+          pobierz "wydania/$tag/SHA256.txt" SHA256.txt
+          pobierz RELEASE.md opis.md
+          echo "ffe82d7d11aba8191bbbc46f7b7e552d589d2755f669210aee112cce65fcaa68  $apk" | sha256sum --check
+          sha256sum --check SHA256.txt
+          if ! gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            gh release create "$tag" "$apk" SHA256.txt --target "$GITHUB_SHA" --repo "$repo" \
+              --title "Panel Y 2.2 beta 1" --notes-file opis.md --prerelease --latest=false
+          fi
+          test "$(gh release view "$tag" --repo "$repo" --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft | not)')" = true
+          test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+          mkdir -p kontrola
+          gh release download "$tag" --repo "$repo" --dir kontrola --pattern "$apk" --pattern SHA256.txt
+          cmp "$apk" "kontrola/$apk"
+          cmp SHA256.txt kontrola/SHA256.txt
+          gh release view "$tag" --repo "$repo" --json url,assets --jq '.url, .assets[].url'

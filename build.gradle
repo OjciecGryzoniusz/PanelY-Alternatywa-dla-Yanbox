@@ -8,13 +8,15 @@ android {
         applicationId 'pl.calisil.panel'
         minSdk 28
         targetSdk 35
-        versionCode 5
-        versionName '2.1-beta1'
+        versionCode 6
+        versionName '2.2-beta1'
     }
+    buildFeatures { aidl true }
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['src']
+            aidl.srcDirs = ['aidl']
             res.srcDirs = ['res']
         }
     }
@@ -22,4 +24,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+}
+
+dependencies {
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
 }

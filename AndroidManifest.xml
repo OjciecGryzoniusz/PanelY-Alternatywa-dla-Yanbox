@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="5" android:versionName="2.1-beta1">
+    android:versionCode="6" android:versionName="2.2-beta1">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
@@ -7,12 +7,23 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23"/>
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
     <queries>
         <package android:name="pl.neptis.yanosik.mobi.android"/>
         <provider android:authorities="androidx.car.app.connection"/>
     </queries>
     <application android:allowBackup="false" android:label="Panel Y" android:icon="@drawable/ic_app"
         android:theme="@style/PanelTheme" android:usesCleartextTraffic="false" android:supportsRtl="true">
+        <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true"/>
+        <provider android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="pl.calisil.panel.shizuku"
+            android:exported="true" android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>
         <activity android:name=".Panel" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -32,7 +43,7 @@
             android:excludeFromRecents="true" android:taskAffinity="pl.calisil.panel.toggle"/>
         <service android:name=".PowerWatch" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Opt-in power connection event listener for hands-free start and disconnection of the in-car display, controlled by an ongoing notification"/>
+                android:value="Opt-in charger and paired Bluetooth connection event listener for hands-free start and disconnection of the in-car display, controlled by an ongoing notification"/>
         </service>
         <receiver android:name=".PowerWatch$Restart" android:exported="false">
             <intent-filter>

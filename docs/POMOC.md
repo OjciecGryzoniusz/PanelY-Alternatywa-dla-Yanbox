@@ -1,25 +1,51 @@
-# Ustawienia i pomoc
+# Panel Y 2.2 beta 1
 
-**Po odliczaniu pojawia się pulpit?** W wersji 2.1 beta 1 na Androidzie 10 i nowszym wybierz **Ustawienia → Powrót do Yanosika → Zezwól na powrót**. Nadaj Panelowi Y zgodę na wyświetlanie nad innymi aplikacjami. Panel używa jej do otwierania aplikacji z tła. Możesz też zezwolić na powiadomienia i dokończyć start, dotykając powiadomienia.
+Panel Y przełącza mapę i widok zgłoszeń w Yanosiku na telefonie. Działa od Androida 9. To niezależny projekt fanowski.
 
-**Jak działa ładowarka?** Włącz **Ustawienia → Steruj ładowarką**. Podłącz zasilanie i odblokuj telefon. Po odłączeniu Panel odczeka około 2 sekund i rozłączy automatyczną sesję AA. Ręczna sesja pozostanie aktywna. Yanosik może nadal działać w tle. Automatyka korzysta z usługi z powiadomieniem, działa bez roota i Shizuku.
+## Instalacja i pierwszy start
 
-**Aktualizacja z 1.1 lub 2.0?** Jeśli Android zgłosi konflikt podpisów, odinstaluj tylko Panel Y i zainstaluj nową wersję. Ustawienia Panelu trzeba wtedy skonfigurować ponownie. Wersję 2.0 r2 można zaktualizować bez usuwania aplikacji.
+**0.1.** Zainstaluj [Yanosika](https://play.google.com/store/apps/details?id=pl.neptis.yanosik.mobi.android), zaloguj się i ustaw lokalizację. Pomiń, jeśli masz to za sobą.
 
-**Po włączeniu wciąż widać mapę?** Wydłuż **Czas na start Yanosika** do 12–16 s. Przy 0 s otwórz Yanosika przed ręcznym startem. Przy starcie ładowarką Panel użyje wtedy 8 s. Jeśli przełączanie stanęło po zmianie aplikacji, odblokuj telefon i stuknij powiadomienie Panelu Y.
+1. Otwórz **Panel-Y-2.2-beta1.apk**. W razie potrzeby wybierz **Ustawienia → Zezwól z tego źródła**. Wróć, wybierz instalację lub aktualizację i cofnij zgodę.
+2. Na postoju odłącz Android Auto, zakończ trasę i włącz widok AA w Panelu Y. Sprawdź GPS i dźwięk. Na Androidzie 10 i nowszym zezwól na wyświetlanie nad innymi aplikacjami, aby ułatwić powrót do Yanosika po odliczaniu.
+3. W menu **Ustawienia → Szybkie ustawienia** dodaj kafelek **Yanosik AA**. Na Androidzie 9–12 dodasz go ołówkiem po rozwinięciu paska powiadomień.
+4. Opcjonalnie w **Automatyce** wybierz ładowarkę, sparowane radio Bluetooth lub oba warunki. Ustaw opóźnienie i włącz automatykę. Jeśli wybierasz radio, najpierw sparuj je w Androidzie.
+5. W sekcji **Ekran** wybierz autoobrót i jasność. Zezwól na modyfikację ustawień systemowych, jeśli chcesz z nich korzystać.
 
-**Brakuje kafelka?** Na Androidzie 13 lub nowszym użyj przycisku **Dodaj kafelek**. Na każdym obsługiwanym telefonie możesz dodać go ręcznie w edycji szybkich ustawień. Po aktualizacji Yanosika ponownie potwierdź zmianę widoku w Panelu Y.
+**Zmiana widoku może przerwać trasę.** Wyciszenie może wyłączyć również ostrzeżenia Yanosika.
 
-**Jak zakończyć sesję?** Kafelek przywraca zwykły widok. Przycisk **Rozłącz** w powiadomieniu kończy połączenie bez otwierania Yanosika.
+## Co się zmieniło
 
-**Czy trzeba włączyć wyciszenie?** Nie. Tylko ta opcja wymaga dostępu do trybu „Nie przeszkadzać”. Może wyciszyć także połączenia, alarmy i ostrzeżenia. Jeśli po wymuszonym zatrzymaniu aplikacji telefon nadal milczy, otwórz Panel Y i sprawdź regułę „Panel Y · jazda” w ustawieniach telefonu.
+- Automatyka czeka na odblokowanie telefonu. Utrata warunku startu rozłącza tylko sesję uruchomioną automatycznie. Jeśli połączenie wróci przed upływem wybranych 0–120 s, sesja trwa dalej.
+- Obrót i jasność dotyczą całego telefonu podczas aktywnego widoku AA. Po zakończeniu sesji Panel przywraca poprzednie wartości. Po wymuszonym zamknięciu samego Panelu otwórz go ponownie. Jeśli cofnąłeś zgodę w trakcie sesji, przywróć ją w sekcji **Ekran**.
+- **Aktualizacje** sprawdzają publiczne wydania na GitHubie. Wybierz stabilne lub stabilne i beta. Automatyczne sprawdzanie przy otwarciu jest domyślnie wyłączone. Pobranie i instalację potwierdzasz sam.
+- Siedem dotknięć logo odkrywa motyw szczurków. Przełącznik zostaje w sekcji **Wygląd**.
+- **Dane OBD2** to zapowiedź obsługi adapterów Bluetooth i USB w 3.0.
 
-**Jak zmienić wygląd?** Wybierz żółty, niebieski lub zielony albo włącz **Kolory dynamiczne**. W sekcji **Wygląd** możesz też wyłączyć **Pokaż opis przy starcie**.
+## Opcjonalne zamykanie Yanosika
 
-## Zgodność
+Do samego przełączania widoku, obsługi ładowarki, Bluetooth, obrotu i jasności wystarczy Android.
 
-Panel Y korzysta z usługi udostępnionej przez Yanosika. Aktualizacja Yanosika może zmienić jej działanie. Aktywny kafelek potwierdza połączenie z usługą. GPS i ostrzeżenia sprawdź w Yanosiku. Przed przełączeniem zakończ trasę i odłącz Android Auto.
+1. Zainstaluj [Shevery (zalecane)](https://hmndev-tech.github.io/shevery/#setup) lub [Shizuku](https://shizuku.rikka.app/guide/setup/).
+2. Uruchom usługę zgodnie z instrukcją w wybranej aplikacji. Na Androidzie 9–10 użyj komputera i ADB przez USB. Od Androida 11 możesz użyć debugowania bezprzewodowego. Po restarcie sprawdź stan usługi.
+3. Wybierz **Panel Y → Ustawienia → Automatyka → Zamknij też Yanosika**. Potwierdź i zezwól Panelowi Y na dostęp w menedżerze. Wyłącz tę opcję, jeśli chcesz zachować działającą nawigację.
 
-## Własna kompilacja
+Opcja wymusza zatrzymanie Yanosika po automatycznym rozłączeniu. Może przerwać również ostrzeżenia. Bez dostępu Panel rozłączy sam widok AA.
 
-Użyj JDK 17, Android SDK 35 i Gradle 8.9. W katalogu projektu uruchom `gradle assembleDebug`. Instalator znajdziesz w `build/outputs/apk/debug/`. Wersja debug ma osobny podpis. Repozytorium nie zawiera prywatnego klucza wydania.
+## Zrzuty ekranu
+
+<p>
+  <img src="Panel.png" width="190" alt="Panel Y z żółtymi konturami szczurków">
+  <img src="Motyw.png" width="190" alt="Niebieski motyw w ustawieniach">
+  <img src="Ekran.png" width="190" alt="Autoobrót i harmonogram jasności">
+</p>
+
+[Automatyka](Automatyka.png) · [Warunki startu](Warunki.png) · [Aktywna sesja](Sesja.png) · [Aktualizacje](Aktualizacje.png) · [Dane OBD2](OBD2.png)
+
+## Projekt
+
+Otwórz ten folder w Android Studio z JDK 17 i Android SDK 35. Do kompilacji można też użyć Gradle 8.9 i polecenia `gradle assembleDebug`. Testy reguł uruchomisz przez `sh tests/run.sh`. Własna kompilacja ma inny podpis.
+
+[Repozytorium i roadmapa](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox#roadmap) · [Testy](TESTY.md) · [Shizuku API 13.1.5, MIT](../res/raw/shizuku_license.txt)
+
+**Ojciec Gryzoniusz**

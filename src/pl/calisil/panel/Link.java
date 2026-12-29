@@ -21,7 +21,7 @@ public final class Link extends Service implements ServiceConnection {
     static boolean readyToOpen() { return pending() && owner.settled; }
     static boolean allowedToFinish(Context c) {
         if (!pending()) return false;
-        if (fromPower() && !PowerWatch.plugged(c)) { end(); return false; }
+        if (fromPower() && !PowerWatch.activeCondition(c)) { end(); return false; }
         return PowerWatch.unlocked(c);
     }
     // Yanosik may still be closing its old task when the binder callback arrives.
@@ -71,6 +71,8 @@ public final class Link extends Service implements ServiceConnection {
     }
     static void begin(Context c,boolean byPower) {
         if (state!=OFF) return;
+        StopBridge.cancel();
+        ScreenPolicy.recover(c);
         automatic=byPower;
         publish(CHECK,null);
         try { c.startForegroundService(new Intent(c,Link.class)); }
@@ -87,7 +89,7 @@ public final class Link extends Service implements ServiceConnection {
     static void firstLaunch(Activity panel,Target t) {
         Link s=owner;
         if (state!=READY || s==null || s.closing) return;
-        if (automatic && (!PowerWatch.plugged(panel) || !PowerWatch.unlocked(panel))) { end(); return; }
+        if (automatic && (!PowerWatch.activeCondition(panel) || !PowerWatch.unlocked(panel))) { end(); return; }
         if (t.error!=null || !s.checkedVersion.equals(t.version)) {
             s.close("Wersja Yanosika się zmieniła. Spróbuj ponownie.");
             return;
@@ -104,6 +106,7 @@ public final class Link extends Service implements ServiceConnection {
         Link s=owner;
         if (!pending()) return;
         s.delivered=true;
+        ScreenPolicy.start(s);
         ui.removeCallbacks(s.restore);
         ui.removeCallbacks(s.deliveryTimeout);
         syncSound();
@@ -141,7 +144,7 @@ public final class Link extends Service implements ServiceConnection {
             if (!delivered) detail="Panel Y czeka na otwarcie Yanosika.";
             if (delivered) detail=problem!=null ? problem : Quiet.requested()
                 ? "Włączono regułę ciszy. Ostrzeżenia mogą być niesłyszalne."
-                : fromPower() && PowerWatch.enabled(this)?"Odłączenie ładowarki zakończy tryb AA.":"Rozłączenie może zakończyć trasę.";
+                : fromPower() && PowerWatch.enabled(this)?"Start automatyczny · "+PowerWatch.description(this):"Rozłączenie może zakończyć trasę.";
         }
         return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_gauge)
                 .setOngoing(true).setOnlyAlertOnce(true).setContentTitle(title).setContentText(detail)
@@ -185,7 +188,7 @@ public final class Link extends Service implements ServiceConnection {
             boolean projected=Target.projecting(this);
             ui.post(()->{
                 if (owner!=this || closing || state!=expected) return;
-                if (automatic && !PowerWatch.plugged(this)) { close(null); return; }
+                if (automatic && !PowerWatch.activeCondition(this)) { close(null); return; }
                 if (projected) { close("Odłącz Android Auto od samochodu i spróbuj ponownie."); return; }
                 if (first) { publish(READY,null); return; }
                 Target t=new Target(this);
@@ -225,6 +228,7 @@ public final class Link extends Service implements ServiceConnection {
             bound=false;
             try { unbindService(this); } catch (IllegalArgumentException ignored) { }
         }
+        ScreenPolicy.end(this);
         if (!Quiet.end(this)) problem="Sprawdź regułę Panel Y w ustawieniach trybu Nie przeszkadzać.";
         stopForeground(STOP_FOREGROUND_REMOVE);
     }

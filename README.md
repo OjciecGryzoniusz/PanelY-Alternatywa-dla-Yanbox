@@ -26,15 +26,15 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 - [x] Osobne ustawienia, motywy, dynamiczne kolory i opcjonalne wyciszenie.
 - [x] Automatyczne uruchamianie i rozłączanie trybu AA za pomocą ładowarki.
 
-### 2.2 · W przygotowaniu
+### 2.2 beta 1 · Dostępne
 
-- [ ] Start po połączeniu z wybranym urządzeniem Bluetooth, także w połączeniu z ładowarką.
-- [ ] Opóźnienie rozłączenia od 0 do 120 sekund.
-- [ ] Automatyczna jasność i sterowanie autoobrotem na czas sesji.
-- [ ] Sprawdzanie aktualizacji z GitHuba w kanale stabilnym lub beta.
-- [ ] Opcjonalne zamykanie Yanosika przez Shevery lub Shizuku.
-- [ ] Ukryte tło dopasowane do koloru motywu.
-- [ ] Przycisk „Dane OBD2” z zapowiedzią obsługi adapterów.
+- [x] Start po połączeniu z wybranym urządzeniem Bluetooth, także w połączeniu z ładowarką.
+- [x] Opóźnienie rozłączenia od 0 do 120 sekund.
+- [x] Automatyczna jasność i sterowanie autoobrotem na czas sesji.
+- [x] Sprawdzanie aktualizacji z GitHuba w kanale stabilnym lub beta.
+- [x] Opcjonalne zamykanie Yanosika przez Shevery lub Shizuku.
+- [x] Ukryte tło dopasowane do koloru motywu.
+- [x] Przycisk „Dane OBD2” z zapowiedzią obsługi adapterów.
 
 ### 3.0 · W planach
 
@@ -45,11 +45,12 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 
 **0.1.** Zainstaluj [Yanosika z Google Play](https://play.google.com/store/apps/details?id=pl.neptis.yanosik.mobi.android), zaloguj się i zezwól na dostęp do lokalizacji. Pomiń, jeśli Yanosik jest już skonfigurowany.
 
-1. **Pobierz [Panel Y 2.1 beta 1 (APK)](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/download/v2.1-beta1/Panel-Y-2.1-beta1.apk)** lub [wersję stabilną 2.0 r2](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/tag/v2.0-r2). Betę możesz zainstalować jako aktualizację 2.0 r2.
+1. **Pobierz [Panel Y 2.2 beta 1 (APK)](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/download/v2.2-beta1/Panel-Y-2.2-beta1.apk)** lub [wersję stabilną 2.0 r2](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/tag/v2.0-r2). Betę możesz zainstalować jako aktualizację 2.0 r2 lub 2.1 beta 1.
 2. **Otwórz APK.** Jeśli Android poprosi o zgodę, wybierz **Ustawienia → Zezwól z tego źródła**. Wróć, zainstaluj aplikację i cofnij zgodę.
 3. **Na postoju** zakończ nawigację, odłącz Android Auto i w Panelu Y włącz widok AA. Na Androidzie 10 i nowszym zezwól Panelowi Y na wyświetlanie nad innymi aplikacjami, aby mógł wrócić do Yanosika po odliczaniu.
 4. **Dodaj kafelek** w sekcji **Ustawienia → Szybkie ustawienia**. Dotknij **Yanosik AA**, żeby przełączyć widok.
-5. **Opcjonalnie** włącz **Ustawienia → Steruj ładowarką**. Kolejne podłączenie zasilania włączy widok AA po odblokowaniu telefonu. Odłączenie zakończy tylko sesję uruchomioną ładowarką.
+5. W **Ustawienia → Automatyka** wybierz ładowarkę, sparowane radio Bluetooth lub oba warunki. Włącz automatykę i ustaw czas do rozłączenia.
+6. W **Ustawienia → Ekran** opcjonalnie ustaw obrót i jasność na czas sesji. Android poprosi o zgodę na zmianę ustawień systemowych.
 
 > Zmiana widoku może przerwać trasę. Na pierwszy test pozostaw opcję **Wycisz telefon** wyłączoną, żeby słyszeć ostrzeżenia.
 
@@ -57,7 +58,7 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
   <img src="docs/Kafelek.png" width="195" alt="Kafelek Yanosik AA w szybkich ustawieniach">
   <img src="docs/O-projekcie.png" width="195" alt="Okno powitalne z podpisem Ojciec Gryzoniusz">
   <img src="docs/Panel.png" width="195" alt="Ekran główny Panelu Y">
-  <img src="docs/Ustawienia.png" width="195" alt="Sterowanie ładowarką i szybkie ustawienia">
+  <img src="docs/Ustawienia.png" width="195" alt="Menu ustawień Panelu Y">
 </p>
 
 [Ustawienia i pomoc](docs/POMOC.md) · [Historia zmian](CHANGELOG.md) · [Testy](docs/TESTY.md)
