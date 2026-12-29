@@ -27,8 +27,7 @@ public final class Quick extends TileService {
     }
     private void toggle() {
         if (Link.state != Link.OFF && Link.state != Link.ON) return;
-        Intent i=new Intent(this,SwitchPanel.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                    | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent i=SwitchPanel.intent(this,Link.pending()?Link.RESUME:SwitchPanel.TILE);
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(PendingIntent.getActivity(this,3,i,
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));

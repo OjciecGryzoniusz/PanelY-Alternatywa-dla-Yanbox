@@ -1,5 +1,11 @@
 # Testy Panelu Y
 
+## 2.1 beta 1 · Android 9 i 10
+
+- Na obu emulatorach Panel Y wrócił z pulpitu do widoku AA po odliczaniu. Na Androidzie 10 sprawdzono działanie po nadaniu zgody na wyświetlanie nad innymi aplikacjami.
+- Na obu systemach podłączenie zasilania uruchomiło tryb AA, a odłączenie zakończyło sesję. Na Androidzie 9 sprawdzono też aktualizację z 2.0 r2, przełączanie kafelkiem, oczekiwanie na odblokowanie oraz zachowanie sesji ręcznej po odłączeniu kabla.
+- Próby wykonano z aplikacją kontrolną symulującą zniknięcie ekranu przy łączeniu. Nie obejmowały konta Yanosika, GPS ani ostrzeżeń na telefonie. Test na Androidzie 16 przerwał restart systemu emulatora przed instalacją.
+
 ## 2.0 r2 · Android 9
 
 - Po odinstalowaniu starego Panelu nowy APK zainstalował się poprawnie. Próba instalacji na wersji 2.0 zwróciła `INSTALL_FAILED_UPDATE_INCOMPATIBLE` z powodu innego podpisu.

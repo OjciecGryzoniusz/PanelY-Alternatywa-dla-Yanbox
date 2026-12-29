@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 2.1 beta 1 · 29 grudnia 2026
+
+- Poprawiono powrót do Yanosika po odliczaniu.
+- Dodano osobne menu ustawień.
+- Ładowarka może teraz włączać i wyłączać tryb AA.
+
 ## 2.0 r2 · 28 grudnia 2026
 
 - Nowe zrzuty ekranu i krótsza instrukcja. Funkcje bez zmian.

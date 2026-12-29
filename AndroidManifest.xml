@@ -1,10 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="4" android:versionName="2.0">
+    android:versionCode="5" android:versionName="2.1-beta1">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <queries>
         <package android:name="pl.neptis.yanosik.mobi.android"/>
         <provider android:authorities="androidx.car.app.connection"/>
@@ -25,8 +27,19 @@
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </activity>
+        <activity android:name=".Options" android:exported="false" android:label="Ustawienia Panelu Y"/>
         <activity android:name=".SwitchPanel" android:exported="false" android:launchMode="singleTop"
             android:excludeFromRecents="true" android:taskAffinity="pl.calisil.panel.toggle"/>
+        <service android:name=".PowerWatch" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Opt-in power connection event listener for hands-free start and disconnection of the in-car display, controlled by an ongoing notification"/>
+        </service>
+        <receiver android:name=".PowerWatch$Restart" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <service android:name=".Link" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-controlled local binding to the installed navigation app for phone display mode until manually disconnected"/>

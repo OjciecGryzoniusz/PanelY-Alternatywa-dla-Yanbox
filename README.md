@@ -21,19 +21,19 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 
 **0.1.** Zainstaluj [Yanosika z Google Play](https://play.google.com/store/apps/details?id=pl.neptis.yanosik.mobi.android), zaloguj się i zezwól na dostęp do lokalizacji. Pomiń, jeśli Yanosik jest już skonfigurowany.
 
-1. **Pobierz [Panel Y 2.0 r2 (APK)](https://github.com/OjciecGryzoniusz/Panel-Y---Alternative-for-Yanbox/raw/refs/heads/main/wydania/v2.0-r2/Panel-Y-2.0-r2.apk).** Jeśli masz starszą wersję, odinstaluj **tylko Panel Y**. Zmienił się podpis APK, więc Panel trzeba skonfigurować od nowa.
-2. **Otwórz APK.** Jeśli Android poprosi o zgodę, wybierz **Ustawienia → Zezwól z tego źródła** dla przeglądarki lub menedżera plików. Wróć, stuknij **Zainstaluj**, a potem cofnij zgodę.
-3. **Dodaj kafelek.** Dwa razy rozwiń szybkie ustawienia, stuknij ołówek i przeciągnij **Yanosik AA** do aktywnych kafelków.
-4. **Na postoju** zakończ nawigację i odłącz Android Auto. Otwórz Panel Y i wybierz **Przejdź do panelu → Rozumiem, włącz widok AA**. Po około 8 sekundach sprawdź GPS i dźwięk.
-5. **Przełączaj widok.** Stuknij **Yanosik AA**, żeby wrócić do mapy. Kolejne stuknięcie otworzy ekran zgłoszeń.
+1. **Pobierz [Panel Y 2.1 beta 1 (APK)](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/download/v2.1-beta1/Panel-Y-2.1-beta1.apk)** lub [wersję stabilną 2.0 r2](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/tag/v2.0-r2). Betę możesz zainstalować jako aktualizację 2.0 r2.
+2. **Otwórz APK.** Jeśli Android poprosi o zgodę, wybierz **Ustawienia → Zezwól z tego źródła**. Wróć, zainstaluj aplikację i cofnij zgodę.
+3. **Na postoju** zakończ nawigację, odłącz Android Auto i w Panelu Y włącz widok AA. Na Androidzie 10 i nowszym zezwól Panelowi Y na wyświetlanie nad innymi aplikacjami, aby mógł wrócić do Yanosika po odliczaniu.
+4. **Dodaj kafelek** w sekcji **Ustawienia → Szybkie ustawienia**. Dotknij **Yanosik AA**, żeby przełączyć widok.
+5. **Opcjonalnie** włącz **Ustawienia → Steruj ładowarką**. Kolejne podłączenie zasilania włączy widok AA po odblokowaniu telefonu. Odłączenie zakończy tylko sesję uruchomioną ładowarką.
 
 > Zmiana widoku może przerwać trasę. Na pierwszy test pozostaw opcję **Wycisz telefon** wyłączoną, żeby słyszeć ostrzeżenia.
 
 <p align="center">
   <img src="docs/Kafelek.png" width="195" alt="Kafelek Yanosik AA w szybkich ustawieniach">
   <img src="docs/O-projekcie.png" width="195" alt="Okno powitalne z podpisem Ojciec Gryzoniusz">
-  <img src="docs/Panel.png" width="195" alt="Przycisk pierwszego uruchomienia widoku AA">
-  <img src="docs/Motywy.png" width="195" alt="Ustawienia wyglądu i czasu startu">
+  <img src="docs/Panel.png" width="195" alt="Ekran główny Panelu Y">
+  <img src="docs/Ustawienia.png" width="195" alt="Sterowanie ładowarką i szybkie ustawienia">
 </p>
 
 [Ustawienia i pomoc](docs/POMOC.md) · [Historia zmian](CHANGELOG.md) · [Testy](docs/TESTY.md)

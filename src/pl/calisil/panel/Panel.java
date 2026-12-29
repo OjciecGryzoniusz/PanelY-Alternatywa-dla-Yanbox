@@ -21,7 +21,10 @@ public class Panel extends Activity {
     private Target target;
     private ScrollView scroll;
     private TextView status,title,detail,action,open,diagnostic,delayLabel,dynamicHint,audioHint;
-    private Switch silence, popup, dynamic;
+    private Switch silence,popup,dynamic,charge;
+    private TextView chargeHint,returnHint,grant,summary,permissionButton;
+    private boolean powerNext,rescueNext,manualAfterGrant,chargerAfterGrant;
+    private boolean settings() { return this instanceof Options; }
     private SeekBar delay;
     private AlertDialog about;
     private String error;
@@ -30,7 +33,7 @@ public class Panel extends Activity {
         if (!resumed || isFinishing() || (about!=null && about.isShowing())) return;
         if (wanted==Link.ON && Link.state==Link.READY) {
             Link.firstLaunch(this,new Target(this));
-        } else if (wanted==Link.ON && Link.pending()) {
+        } else if (wanted==Link.ON && Link.readyToOpen() && Link.allowedToFinish(this)) {
             wanted=NONE;
             openY(true);
         } else if (wanted==Link.OFF && Link.state==Link.OFF) {
@@ -42,7 +45,7 @@ public class Panel extends Activity {
     private boolean accepted() { return target.version!=null && target.version.equals(prefs().getString("accepted","")); }
     private boolean showOnStart() { return prefs().getBoolean("showAbout",true); }
     private boolean launchFromIcon(Intent i) {
-        return !(this instanceof SwitchPanel) && (Intent.ACTION_MAIN.equals(i.getAction()) || i.getAction()==null);
+        return !settings() && !(this instanceof SwitchPanel) && (Intent.ACTION_MAIN.equals(i.getAction()) || i.getAction()==null);
     }
     private int dp(int d) { return Math.round(d*getResources().getDisplayMetrics().density); }
     private LinearLayout box(boolean horizontal) {
@@ -98,7 +101,7 @@ public class Panel extends Activity {
         TextView name=label("Panel Y",PAPER,25,true);
         name.setPadding(dp(11),0,0,0);
         add(row,name,0,-2,0,1);
-        TextView ver=label("2.0",accent,14,true);
+        TextView ver=label("2.1 beta",accent,13,true);
         ver.setBackground(shape(Palette.mix(SURFACE,accent,12),11));
         ver.setPadding(dp(11),dp(5),dp(11),dp(5));
         add(row,ver,-2,-2,0,0);
@@ -130,6 +133,12 @@ public class Panel extends Activity {
         int space=Math.max(dp(17),(getResources().getDisplayMetrics().widthPixels-dp(520))/2);
         root.setPadding(space,dp(20),space,dp(25));
         scroll.addView(root,new ScrollView.LayoutParams(-1,-2));
+        if (settings()) makeOptions(root);
+        else makeMain(root);
+        setContentView(scroll);
+        if (position>0) scroll.post(()->scroll.scrollTo(0,position));
+    }
+    private void makeMain(LinearLayout root) {
         heading(root);
         LinearLayout main=card(root,Palette.mix(SURFACE,accent,5),18);
         status=text(main,"",accent,12,true,0); status.setLetterSpacing(.1f);
@@ -140,6 +149,44 @@ public class Panel extends Activity {
             if (Link.state!=Link.ON && Link.state!=Link.OFF) { wanted=NONE; Link.end(); }
             else openY(Link.pending());
         });
+        LinearLayout shortcuts=card(root,SURFACE,15);
+        text(shortcuts,"Konfiguracja",PAPER,18,true,0);
+        summary=text(shortcuts,"",MUTED,14,false,8);
+        button(shortcuts,"Ustawienia",false,14,()->startActivity(new Intent(this,Options.class)));
+        permissionButton=button(root,"Zezwól na automatyczny powrót",false,12,()->overlay(false,false));
+        text(root,"Zmieniaj widok na postoju. Po starcie sprawdź GPS i dźwięk w Yanosiku.",MUTED,14,false,16);
+    }
+    private void makeOptions(LinearLayout root) {
+        LinearLayout row=box(true);
+        TextView back=label("‹",accent,33,true);
+        back.setContentDescription("Wróć do panelu");
+        back.setGravity(Gravity.CENTER);
+        back.setBackground(shape(Palette.mix(SURFACE,accent,7),14));
+        back.setOnClickListener(v->finish());
+        add(row,back,dp(48),dp(48),0,0);
+        TextView h=label("Ustawienia",PAPER,25,true);
+        h.setPadding(dp(13),0,0,0); add(row,h,0,-2,0,1);
+        add(root,row,0);
+        text(root,"Uruchamianie",PAPER,19,true,20);
+        LinearLayout automation=card(root,SURFACE,10);
+        charge=toggle(automation,"Steruj ładowarką",PowerWatch.enabled(this),0,(v,on)->changePower(on));
+        text(automation,"Podłącz zasilanie, aby włączyć widok AA. Odłączenie kończy tylko sesję uruchomioną ładowarką.",MUTED,14,false,0);
+        chargeHint=text(automation,"",accent,14,true,10);
+        if (Build.VERSION.SDK_INT>=29) {
+            line(automation);
+            text(automation,"Powrót do Yanosika",PAPER,16,true,14);
+            returnHint=text(automation,"",MUTED,14,false,5);
+            grant=button(automation,"Zezwól na powrót",false,10,()->overlay(false,false));
+        }
+        text(root,"Szybkie ustawienia",PAPER,19,true,21);
+        LinearLayout quick=card(root,SURFACE,10);
+        text(quick,"Kafelek Yanosik AA",PAPER,16,true,0);
+        if (Build.VERSION.SDK_INT>=33) {
+            text(quick,"Jednym dotknięciem przełączysz mapę i zgłoszenia.",MUTED,14,false,6);
+            button(quick,"Dodaj kafelek",false,12,this::requestTile);
+        } else {
+            text(quick,"Rozwiń pasek dwa razy. Dotknij ołówka i przeciągnij „Yanosik AA” do aktywnych kafelków.",MUTED,14,false,6);
+        }
         text(root,"Podczas jazdy",PAPER,19,true,21);
         LinearLayout drive=card(root,SURFACE,10);
         silence=toggle(drive,"Wycisz telefon",Quiet.enabled(this),0,(v,on)->changeSound(on));
@@ -201,13 +248,9 @@ public class Panel extends Activity {
         popup=toggle(colors,"Pokaż opis przy starcie",showOnStart(),8,
                 (v,on)->prefs().edit().putBoolean("showAbout",on).apply());
         button(colors,"O projekcie i wsparciu",false,5,this::showAbout);
-        text(root,"Szybkie ustawienia",PAPER,19,true,22);
-        text(root,"Rozwiń panel dwa razy, dotknij ołówka i dodaj kafelek „Yanosik AA”. Dotknij go ponownie, aby wrócić do zwykłego widoku.",MUTED,14,false,8);
-        if (Build.VERSION.SDK_INT>=33) button(root,"Dodaj kafelek",false,11,this::requestTile);
         diagnostic=text(root,"",0xff9fa9b7,12,false,19);
         diagnostic.setTextIsSelectable(true);
-        setContentView(scroll);
-        if (position>0) scroll.post(()->scroll.scrollTo(0,position));
+        button(root,"Wróć do panelu",false,14,this::finish);
     }
     private void retheme() { makeUi(); render(); }
     private void refreshWallpaper() {
@@ -221,7 +264,7 @@ public class Panel extends Activity {
                 if (shade!=null) prefs().edit().putInt("wallColor",shade).apply();
                 else prefs().edit().remove("wallColor").apply();
                 if (Palette.accent(this)!=accent) retheme();
-                if (shade==null) dynamicHint.setText("Brak palety tapety. Używam zapisanego motywu.");
+                if (shade==null && dynamicHint!=null) dynamicHint.setText("Brak palety tapety. Używam zapisanego motywu.");
             });
         },"Accent").start();
     }
@@ -246,9 +289,9 @@ public class Panel extends Activity {
         line(body);
         toggle(body,"Nie pokazuj ponownie",!showOnStart(),7,(v,hide)->{
             prefs().edit().putBoolean("showAbout",!hide).apply();
-            updating=true; popup.setChecked(!hide); updating=false;
+            updating=true; if (popup!=null) popup.setChecked(!hide); updating=false;
         });
-        button(body,"Przejdź do panelu",true,9,()->about.dismiss());
+        button(body,settings()?"Wróć do ustawień":"Przejdź do panelu",true,9,()->about.dismiss());
         about=new AlertDialog.Builder(this).setView(sv).create();
         about.setOnDismissListener(d->{about=null;render();});
         about.show();
@@ -268,6 +311,7 @@ public class Panel extends Activity {
                     if (r==StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
                         r==StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED)
                         toast("Kafelek jest w szybkich ustawieniach.");
+                    else toast("Możesz też dodać kafelek ręcznie, edytując szybkie ustawienia.");
                 });
         } catch (RuntimeException e) { toast("Dodaj kafelek ręcznie w szybkich ustawieniach."); }
     }
@@ -287,27 +331,82 @@ public class Panel extends Activity {
         Link.syncSound();
         render();
     }
+    private void changePower(boolean enable) {
+        if (!enable) {
+            PowerWatch.disable(this);
+            render();
+            return;
+        }
+        updating=true; charge.setChecked(false); updating=false;
+        Target t=new Target(this);
+        if (t.error!=null) { toast(t.error); return; }
+        new AlertDialog.Builder(this).setTitle("Uruchamiać po podłączeniu?")
+            .setMessage("Od następnego podłączenia Panel Y otworzy Yanosika po odblokowaniu telefonu. Zmiana widoku może przerwać trasę. Po odłączeniu Panel rozłączy tryb AA. W tle będzie działać usługa z powiadomieniem.")
+            .setNegativeButton("Anuluj",null)
+            .setPositiveButton("Włącz",(d,k)->{
+                if (!PowerWatch.permitted(this)) overlay(false,true);
+                else enablePower();
+            }).setOnCancelListener(d->render()).show();
+    }
+    private void enablePower() {
+        Target t=new Target(this);
+        if (t.error!=null) { toast(t.error); render(); return; }
+        if (!PowerWatch.enable(this,t.version)) toast("Android nie pozwolił włączyć automatyki.");
+        else if (needsNotifications()) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},42);
+        render();
+    }
+    private boolean needsNotifications() {
+        return Build.VERSION.SDK_INT>=33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                !=PackageManager.PERMISSION_GRANTED;
+    }
+    private void overlay(boolean drive,boolean power) {
+        new AlertDialog.Builder(this).setTitle("Automatyczny powrót do Yanosika")
+            .setMessage("Gdy po odliczaniu pojawia się pulpit, Android może wymagać zgody „Wyświetlanie nad innymi aplikacjami”. W ustawieniach wybierz Panel Y i włącz zgodę. Panel nie rysuje nakładek. Bez zgody może być potrzebne dotknięcie powiadomienia.")
+            .setPositiveButton("Otwórz ustawienia",(d,k)->{
+                manualAfterGrant=drive; chargerAfterGrant=power;
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));
+                } catch (RuntimeException e) {
+                    manualAfterGrant=false; chargerAfterGrant=false;
+                    toast("W ustawieniach Androida wyszukaj „Wyświetlanie nad innymi aplikacjami”.");
+                }
+            })
+            .setNegativeButton(drive?"Uruchom bez zgody":"Anuluj",(d,k)->{
+                if (drive) { prefs().edit().putBoolean("askedOverlay",true).apply(); toggleDrive(); }
+            }).show();
+    }
+    private void operation(Intent i) {
+        if (!(this instanceof SwitchPanel)) return;
+        String action=i.getAction();
+        auto=SwitchPanel.TILE.equals(action);
+        powerNext=SwitchPanel.POWER.equals(action);
+        rescueNext=Link.RESUME.equals(action);
+    }
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
-        auto=this instanceof SwitchPanel && b==null;
+        if (b==null) operation(getIntent());
         aboutNext=b==null ? launchFromIcon(getIntent()) && showOnStart() : b.getBoolean("about");
         if (b!=null) {
             wanted=b.getInt("wanted",NONE);
             asked=b.getBoolean("asked");
             policyWaiting=b.getBoolean("policyWaiting");
+            manualAfterGrant=b.getBoolean("driveGrant");
+            chargerAfterGrant=b.getBoolean("powerGrant");
         }
         makeUi();
     }
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
-        if (this instanceof SwitchPanel && wanted==NONE) auto=true;
+        operation(i);
         if (launchFromIcon(i) && showOnStart()) aboutNext=true;
     }
     @Override protected void onSaveInstanceState(Bundle b) {
         b.putInt("wanted",wanted);
         b.putBoolean("asked",asked);
         b.putBoolean("policyWaiting",policyWaiting);
+        b.putBoolean("driveGrant",manualAfterGrant);
+        b.putBoolean("powerGrant",chargerAfterGrant);
         b.putBoolean("about",about!=null && about.isShowing());
         super.onSaveInstanceState(b);
     }
@@ -327,12 +426,39 @@ public class Panel extends Activity {
             prefs().edit().putBoolean("silence",false).apply();
             toast("Brak dostępu do trybu Nie przeszkadzać. Wyciszenie wyłączone.");
         }
-        if (Link.pending() && Link.RESUME.equals(getIntent().getAction())) wanted=Link.ON;
-        if (aboutNext && wanted==NONE && !Link.pending()) showAbout();
+        if (settings()) {
+            if (chargerAfterGrant) {
+                chargerAfterGrant=false;
+                if (PowerWatch.permitted(this)) enablePower();
+                else toast("Brak zgody. Sterowanie ładowarką jest wyłączone.");
+            }
+            render(); refreshWallpaper();
+            return;
+        }
+        if (PowerWatch.enabled(this) && !PowerWatch.running()) PowerWatch.restore(this);
+        if (rescueNext) {
+            rescueNext=false;
+            if (!Link.pending()) { finish(); return; }
+        }
+        if (powerNext) {
+            powerNext=false;
+            if (!PowerWatch.canStart(this) || !PowerWatch.approved(this,target) || Link.state!=Link.OFF) {
+                finish(); return;
+            }
+            PowerWatch.claimed();
+            wanted=Link.ON;
+            Link.begin(this,true);
+        }
+        if (Link.pending()) { wanted=Link.ON; auto=false; }
+        if (aboutNext && wanted==NONE && Link.state==Link.OFF) showAbout();
         aboutNext=false;
         render();
         refreshWallpaper();
-        if (auto) {
+        if (manualAfterGrant) {
+            manualAfterGrant=false;
+            prefs().edit().putBoolean("askedOverlay",true).apply();
+            if (Link.state==Link.OFF && accepted()) toggleDrive();
+        } else if (auto) {
             auto=false;
             if (Link.state==Link.ON || (accepted() && target.error==null && Link.state==Link.OFF)) toggleDrive();
         }
@@ -353,6 +479,8 @@ public class Panel extends Activity {
         String why=target.error!=null? target.error : error!=null? error : Link.problem;
         boolean ok=target.error==null;
         int sec=Link.seconds(this);
+        if (settings()) { renderOptions(sec,busy); return; }
+        if (Link.pending() && wanted==NONE) wanted=Link.ON;
         status.setText(busy?"PRZEŁĄCZANIE":on?"USŁUGA POŁĄCZONA":ok?"YANOSIK":"WYMAGANA KONFIGURACJA");
         title.setText(busy ? (Link.state==Link.CLOSING?"Rozłączanie…":Link.state==Link.WARM?"Start Yanosika…":"Łączenie…")
                 :on?"Widok AA na telefonie":ok?"Zwykły widok":"Sprawdź Yanosika");
@@ -366,6 +494,32 @@ public class Panel extends Activity {
         open.setText(busy?"Anuluj łączenie":target.launch==null?"Yanosik w Google Play":"Otwórz Yanosika");
         action.setEnabled(!busy && wanted==NONE); action.setAlpha(action.isEnabled()?1f:.58f);
         open.setEnabled(Link.state!=Link.CLOSING && wanted!=Link.OFF);
+        boolean permit=PowerWatch.permitted(this);
+        permissionButton.setVisibility(permit?View.GONE:View.VISIBLE);
+        summary.setText("Czas na start  ·  "+sec+" s"+"\nŁadowarka  ·  "+(PowerWatch.enabled(this)?
+                PowerWatch.running()?permit?"automatycznie":"brak zgody":"uruchamianie…":"wyłączona")+
+                "\nWyciszenie  ·  "+(Quiet.enabled(this)?"włączone":"wyłączone"));
+        Link.ui.removeCallbacks(deliver);
+        if ((wanted==Link.ON && (Link.state==Link.READY || Link.readyToOpen())) ||
+                (wanted==Link.OFF && Link.state==Link.OFF))
+            Link.ui.postDelayed(deliver,Link.state==Link.READY?60:230);
+    }
+    private void renderOptions(int sec,boolean busy) {
+        boolean enabled=PowerWatch.enabled(this), permit=PowerWatch.permitted(this);
+        updating=true;
+        charge.setChecked(enabled);
+        updating=false;
+        String message=!enabled?"Automatyka jest wyłączona.":
+                !PowerWatch.running()?"Włączam nasłuchiwanie…":
+                !permit?"Do autostartu potrzebna jest zgoda poniżej.":
+                !PowerWatch.approved(this,target)?"Potwierdź wersję Yanosika, włączając widok AA ręcznie.":
+                Link.fromPower()?"Trwa sesja z ładowarki.":"Gotowe. Czekam na podłączenie.";
+        chargeHint.setText(message);
+        if (returnHint!=null) {
+            returnHint.setText(permit?"Zgoda na otwarcie Yanosika z tła jest aktywna.":
+                    "Jeśli po odliczaniu widać pulpit, włącz dla Panelu Y wyświetlanie nad innymi aplikacjami.");
+            grant.setVisibility(permit?View.GONE:View.VISIBLE);
+        }
         delayLabel.setText(sec+" s");
         delay.setEnabled(!busy);
         updating=true;
@@ -377,12 +531,8 @@ public class Panel extends Activity {
                 "Włącz tryb Nie przeszkadzać razem z widokiem AA. Wyciszy też multimedia, alarmy i ostrzeżenia Yanosika.");
         dynamicHint.setText((Build.VERSION.SDK_INT>=31?"Akcent z palety Androida.":"Akcent z kolorów tapety.")+
                 (Palette.dynamic(this)?" Wybór motywu wyłączy automatykę.":""));
-        diagnostic.setText("Panel Y 2.0   /   Android "+Build.VERSION.RELEASE+
+        diagnostic.setText("Panel Y 2.1 beta 1   /   Android "+Build.VERSION.RELEASE+
                 (target.version==null?"":"\nYanosik "+target.version)+(target.service==null?"":"\n"+target.service));
-        Link.ui.removeCallbacks(deliver);
-        if ((wanted==Link.ON && (Link.state==Link.READY || Link.pending())) ||
-                (wanted==Link.OFF && Link.state==Link.OFF))
-            Link.ui.postDelayed(deliver,Link.state==Link.READY?60:230);
     }
     private void toggleDrive() {
         if (wanted!=NONE) return;
@@ -403,12 +553,21 @@ public class Panel extends Activity {
                 return;
             }
         }
+        if (!PowerWatch.permitted(this) && !prefs().getBoolean("askedOverlay",false)) {
+            overlay(true,false); return;
+        }
         wanted=Link.ON;
-        Link.begin(this);
+        Link.begin(this,false);
     }
     @Override public void onRequestPermissionsResult(int code,String[] p,int[] result) {
         super.onRequestPermissionsResult(code,p,result);
-        if (code==41 && asked) { asked=false; auto=true; if(resumed){auto=false;toggleDrive();} }
+        if (code==41 && asked) {
+            asked=false;
+            if (Link.state==Link.OFF) {
+                if (resumed) toggleDrive(); else auto=true;
+            }
+        }
+        if (code==42 && needsNotifications()) toast("Bez powiadomień nie zobaczysz przycisku awaryjnego startu.");
     }
     private void openY(boolean finalStart) {
         try {
