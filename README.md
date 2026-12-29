@@ -17,6 +17,30 @@ Potrzebowałem taniej alternatywy dla fizycznego urządzenia Yanbox, więc wykor
 [!NOTE]
 Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yanboxa. Projekt powstał jednak typowo „pod siebie”, ponieważ chciałem, aby całość działała dokładnie na moich zasadach – stąd prośba o wyrozumiałość.
 
+## Roadmap
+
+### Dostępne do wersji 2.1 beta 1
+
+- [x] Przełączanie mapy i widoku zgłoszeń AA z aplikacji lub kafelka.
+- [x] Regulowany czas startu i powrót do Yanosika po odliczaniu.
+- [x] Osobne ustawienia, motywy, dynamiczne kolory i opcjonalne wyciszenie.
+- [x] Automatyczne uruchamianie i rozłączanie trybu AA za pomocą ładowarki.
+
+### 2.2 · W przygotowaniu
+
+- [ ] Start po połączeniu z wybranym urządzeniem Bluetooth, także w połączeniu z ładowarką.
+- [ ] Opóźnienie rozłączenia od 0 do 120 sekund.
+- [ ] Automatyczna jasność i sterowanie autoobrotem na czas sesji.
+- [ ] Sprawdzanie aktualizacji z GitHuba w kanale stabilnym lub beta.
+- [ ] Opcjonalne zamykanie Yanosika przez Shevery lub Shizuku.
+- [ ] Ukryte tło dopasowane do koloru motywu.
+- [ ] Przycisk „Dane OBD2” z zapowiedzią obsługi adapterów.
+
+### 3.0 · W planach
+
+- [ ] Obsługa adapterów OBD2 przez Bluetooth i USB.
+- [ ] Odczyt i wyświetlanie danych samochodu w Panelu Y.
+
 ## Instalacja i pierwszy start
 
 **0.1.** Zainstaluj [Yanosika z Google Play](https://play.google.com/store/apps/details?id=pl.neptis.yanosik.mobi.android), zaloguj się i zezwól na dostęp do lokalizacji. Pomiń, jeśli Yanosik jest już skonfigurowany.
