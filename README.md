@@ -3,7 +3,12 @@
 </p>
 <h1 align="center">Panel Y</h1>
 
-Panel Y zamienia telefon w panel zgłoszeń podobny do YANBOX-a. Masz stary telefon w szafie i uchwyt do samochodu? Może czas to wykorzystać?
+Panel Y zamienia telefon w panel zgłoszeń Yanosika podobny do YANBOX-a. Od wersji 3.0 możesz też podłączyć adapter OBD2, obserwować parametry auta na żywo, odczytywać błędy i rejestrować pomiary.
+
+> [!IMPORTANT]
+> **Moduł OBD2 jest w trakcie testów.** Jeśli coś nie działa, proszę, [zgłoś błąd na GitHubie](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/issues/new?template=obd2.yml). Podaj wersję Androida, model auta i adaptera oraz kroki, po których pojawił się problem. Ze zrzutów i logów usuń VIN oraz inne dane prywatne.
+
+**[Pobierz Panel Y 3.0 alpha 1 (APK)](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/download/v3.0-alpha1/Panel-Y-3.0-alpha1.apk)** · [Jak połączyć adapter OBD2](docs/OBD.md) · [Wszystkie wydania](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases)
 
 ## Czym w ogóle ten projekt jest?
 
@@ -36,9 +41,7 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 - [x] Ukryte tło dopasowane do koloru motywu.
 - [x] Przycisk „Dane OBD2” z zapowiedzią obsługi adapterów.
 
-### 3.0 · Prace na gałęzi feature/obd-diagnostics
-
-- [x] Dokumentacja i przygotowanie prywatnego pakietu 3.0 alpha 1
+### 3.0 alpha 1 · Wersja testowa
 
 - [x] Integracja z bazą 2.2 i osobna usługa diagnostyczna.
 - [x] Bluetooth Classic, BLE, USB OTG i Wi-Fi w kodzie Androida.
@@ -49,7 +52,7 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 - [ ] Próby sprzętowe z adapterami i potwierdzenie pracy na RK3326, Xperii i Foldzie.
 - [ ] Weryfikacja rozszerzeń konkretnych sterowników i profili producentów.
 
-**Testowa wersja 3.0 alpha 1** ma osobny moduł OBD dostępny bez konta. Zainstaluj dostarczony APK 3.0, otwórz **Dane OBD2 → Adapter** i wybierz **Połącz**. Poniższe odnośniki do opublikowanych wydań dotyczą wersji 2.x.
+Do samej diagnostyki wystarczy Panel Y i zgodny adapter. Na postoju otwórz **Dane OBD2 → Adapter**, wybierz urządzenie i naciśnij **Połącz**. Yanosik i konto nie są wymagane.
 
 [Obsługa OBD](docs/OBD.md) · [Protokoły](docs/TRANSPORT.md) · [PID-y](docs/PID.md) · [Porównanie](docs/POROWNANIE.md) · [Testy OBD](docs/TESTY-OBD.md) · [Przebieg prac](OBD_PROGRESS.md)
 
@@ -57,7 +60,7 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 
 **0.1.** Zainstaluj [Yanosika z Google Play](https://play.google.com/store/apps/details?id=pl.neptis.yanosik.mobi.android), zaloguj się i zezwól na dostęp do lokalizacji. Pomiń, jeśli Yanosik jest już skonfigurowany.
 
-1. **Pobierz [Panel Y 2.2 beta 1 (APK)](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/download/v2.2-beta1/Panel-Y-2.2-beta1.apk)** lub [wersję stabilną 2.0 r2](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/tag/v2.0-r2). Betę możesz zainstalować jako aktualizację 2.0 r2 lub 2.1 beta 1.
+1. **Wybierz wydanie** na [GitHubie](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases). Do testowania OBD2 pobierz APK [3.0 alpha 1](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/tag/v3.0-alpha1). Dostępna jest też [poprzednia wersja 2.2 beta 1](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/tag/v2.2-beta1).
 2. **Otwórz APK.** Jeśli Android poprosi o zgodę, wybierz **Ustawienia → Zezwól z tego źródła**. Wróć, zainstaluj aplikację i cofnij zgodę.
 3. **Na postoju** zakończ nawigację, odłącz Android Auto i w Panelu Y włącz widok AA. Na Androidzie 10 i nowszym zezwól Panelowi Y na wyświetlanie nad innymi aplikacjami, aby mógł wrócić do Yanosika po odliczaniu.
 4. **Dodaj kafelek** w sekcji **Ustawienia → Szybkie ustawienia**. Dotknij **Yanosik AA**, żeby przełączyć widok.

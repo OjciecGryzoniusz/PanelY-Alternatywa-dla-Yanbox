@@ -13,7 +13,7 @@ Stan na 29 grudnia 2026 r. Weryfikacja obejmuje komputer, programowy emulator An
 | Instalacja | Zainstalowano podpisaną 2.2 beta 1 i uruchomiono aktualizację do wersji 3.0 alpha 1 w tym samym pakiecie. Android PackageManager potwierdził zachowanie danych i nazwę nowej wersji. Wcześniejsze preferencje są oddzielone od magazynu ustawień OBD. | Powodzenie na API 28. Nie weryfikowano migracji każdej kombinacji ustawień AA. |
 | Wyświetlanie | Zrzuty rzeczywistej karty Panelu Y i ekranu Dane OBD2 po otwarciu z aplikacji bez Yanosika. Powtórzono obrót do poziomu i z powrotem. | Ekran dostępny w pionie 432×960 i w poziomie 960×432. Próba bez aktywnego adaptera. |
 | Kompilacja | AAPT2, AIDL, javac, D8, zipalign, apksigner, android.jar API 35. Te same zależności Shizuku, minSdk 28. | APK zbudowany, podpis i zgodność certyfikatu z 2.2 sprawdzone. Nie wykonano synchronizacji projektu w Android Studio. |
-| Przygotowanie Git | Lokalna gałąź oparta na commicie 581c19a. Porównanie drzew Git, import przyrostowej paczki do osobnej kopii i próba fast-forward | Bez konfliktu z tą bazą. Nie scalano zmian na GitHubie. |
+| Przygotowanie Git | Lokalna gałąź oparta na commicie 581c19a. Porównanie drzew Git, import przyrostowej paczki do osobnej kopii i próba fast-forward | Bez konfliktu z tą bazą. Próba integracji poprzedziła publikację wersji testowej. |
 
 Liczby powyżej to wykonane asercje i sprawdzenia. Część pochodzi z pętli po polach lub wariantach, część obejmuje ponowne wykonanie próby po błędzie. Nie są to liczby odrębnych modeli samochodów, przypadków drogowych ani procent pokrycia. Wyliczono 496 sprawdzeń OBD na JVM. Testy granic tablic nie stanowią niezależnego potwierdzenia wszystkich współczynników.
 

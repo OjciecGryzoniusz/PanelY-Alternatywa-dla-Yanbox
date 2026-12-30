@@ -1,10 +1,14 @@
 # Panel Y · stan prac nad OBD
 
-Gałąź `feature/obd-diagnostics` bazuje na wydaniu 2.2 beta 1 z `581c19a8e905af6d44100adbfb66f881fc9e8501`. GitHub wskazał publiczną widoczność. Baza aplikacji to lokalna 2.2 beta 1, pakiet `pl.calisil.panel`, minSdk 28. Wersja rozwojowa 3.0 alpha 1 ma versionCode 7. Na main opublikowano osobno 2.2 beta 1.
+## 3.0 alpha 1 · wydanie testowe
+
+Publiczna wersja testowa ma tag [v3.0-alpha1](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/releases/tag/v3.0-alpha1), kod 7 i wymaga Androida 9 lub nowszego. Zachowano pakiet pl.calisil.panel i podpis z 2.2. Gałąź feature/obd-diagnostics bazuje na 581c19a.
+
+[Zgłoszenia OBD2](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox/issues/new?template=obd2.yml) · [Wyniki testów i otwarte próby sprzętowe](docs/TESTY-OBD.md)
 
 ## Wznowienie
 
-Otwórz projekt w Android Studio z JDK 17 i SDK 35. Uruchom `sh tests/run.sh` oraz `gradle assembleDebug` (Gradle 8.9). Podpis wydania jest poza projektem. Przed wysłaniem gałęzi sprawdź widoczność repozytorium i aktualny stan main. Nie dołączaj pliku wzorcowego, kluczy ani danych z samochodu.
+Otwórz projekt w Android Studio z JDK 17 i SDK 35. Uruchom `sh tests/run.sh` oraz `gradle assembleDebug` (Gradle 8.9). Podpis wydania jest poza projektem. Nie dołączaj pliku wzorcowego, kluczy ani danych z samochodu.
 
 ## Kolejność
 
@@ -65,19 +69,13 @@ Rozszerzono katalog do 100 liczbowych PID-ów trybu 01 i 158 pól. Doprecyzowano
 3070 asercji logiki Panelu, 131 testów OBD i 365 dodatkowych sprawdzeń. Android 9 przyjął aktualizację z 2.2 i wyświetlił ekran w pionie i poziomie. W wersji z etapu 5 wykonano 35 sprawdzeń integracyjnych na Androidzie w tym SQLite, CSV, JSON, PDF i ponowne połączenie z symulatorem. Zbudowano APK i zweryfikowano podpis.
 
 Kolejny krok obejmuje ponowną weryfikację finalnej kompilacji, tabelę zgodności, raport, pakowanie i próbę integracji Git.
-## Stan przekazania
-
-Opublikowana osobno 2.2 beta 1 ma tag v2.2-beta1 i commit 581c19a. Wydanie ustawiono jako prerelease. SHA-256 APK podany przez GitHub to ffe82d7d11aba8191bbbc46f7b7e552d589d2755f669210aee112cce65fcaa68. Przed przekazaniem ponownie sprawdzono, że repozytorium pozostaje publiczne i main nadal wskazuje tę bazę. Kod OBD pozostaje na lokalnej gałęzi. W archiwum źródłowym jest przyrostowy pakiet Git i instrukcja odtworzenia gałęzi bez zmiany main. Nie utworzono publicznej gałęzi ani wydania 3.0.
+## Wyniki i dalsze kroki
 
 - Zakończono kolejne uruchomienie 35 sprawdzeń na emulatorze z kodem etapu 6. Obie próby zakończyły się wynikiem OK 35. Ponowne wykonanie tych samych asercji nie zwiększa liczby przypadków. Podpisana kompilacja 3.0 została ponownie przyjęta przez PackageManager.
 - Zrzuty dołączone do dokumentacji przedstawiają rzeczywistą kartę w obu orientacjach z etapu 5. Nie drukowano na nich przykładowych wartości. W trakcie kolejnych prób emulowane urządzenie zwracało także puste obrazy z bufora klatek. Nie udało się potwierdzić na obrazie pełnej ścieżki ręcznego wprowadzania adresu Wi-Fi. Test połączenia instrumentacyjnego ustawia adres lokalny w profilu.
 - Główne pliki to [analiza](docs/ANALIZA-OBD.md), [instrukcja](docs/OBD.md), [porównanie](docs/POROWNANIE.md), [katalog pól](docs/PID.md), [protokoły](docs/TRANSPORT.md) i [wyniki](docs/TESTY-OBD.md). Własne urządzenia i logi należy testować osobno, bez wprowadzania danych identyfikujących do historii Git.
 - Kolejny etap wymaga próby fizycznych transportów, oceny zasilania oraz rozpoznania ECU na docelowych autach. Zachować rozdział między odczytem a operacjami zmieniającymi stan pojazdu. Dane OEM, aktywne procedury, pełne testy AA i profilowanie sprzętowe pozostają otwarte.
 
-### Dokumentacja i przygotowanie prywatnego pakietu 3.0 alpha 1
+### Publikacja wersji testowej
 
-Uzupełniono instrukcję, zrzuty, listę protokołów, porównanie 51 obszarów i wyniki prób.
-
-Przeszło 3070 asercji dotychczasowej logiki i 496 sprawdzeń OBD na JVM. Próbne odtworzenie i scalenie lokalne przez fast-forward powiodło się. Zbudowano APK i zweryfikowano podpis.
-
-W pierwszej kolejności zweryfikować łączność na docelowym adapterze i radiu. Przed integracją ponownie sprawdzić prywatność repozytorium.
+Ponownie wykonano 3070 sprawdzeń logiki Panelu Y i 496 sprawdzeń OBD na JVM. Zweryfikowano podpis i sumę kontrolną APK. Dodano opis modułu, formularz zgłoszeń i instrukcję dla testerów. Następne kroki obejmują weryfikację rzeczywistych adapterów i zbieranie zgłoszeń z urządzeń oraz samochodów.

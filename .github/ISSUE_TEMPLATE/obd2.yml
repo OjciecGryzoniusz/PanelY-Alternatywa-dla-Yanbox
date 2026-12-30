@@ -1,0 +1,41 @@
+name: Błąd w module OBD2
+description: Zgłoś problem z połączeniem, pomiarami, diagnostyką lub zapisem sesji.
+title: "[OBD2] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dziękuję za pomoc w testach! Zgłoszenie jest publiczne. Usuń VIN, numery rejestracyjne, adres Bluetooth i inne dane identyfikujące, także ze zrzutów ekranu i logów.
+  - type: input
+    id: device
+    attributes:
+      label: Panel Y i urządzenie
+      description: Podaj wersję Panelu Y, model telefonu lub radia i wersję Androida.
+      placeholder: Panel Y 3.0 alpha 1, radio RK3326, Android 10
+    validations:
+      required: true
+  - type: input
+    id: vehicle
+    attributes:
+      label: Samochód
+      description: Jeśli problem występuje w aucie, podaj markę, model, rocznik i silnik.
+  - type: input
+    id: adapter
+    attributes:
+      label: Adapter i połączenie
+      description: Podaj model adaptera i sposób połączenia, jeśli dotyczy.
+      placeholder: ELM327, Bluetooth Classic
+  - type: textarea
+    id: steps
+    attributes:
+      label: Jak odtworzyć problem?
+      description: Opisz wykonane kroki i wskaż ekran, na którym wystąpił problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Co się stało i jaki miał być wynik?
+      description: Podaj komunikat błędu, jeśli się pojawił. Możesz dołączyć zrzut ekranu po usunięciu danych prywatnych.
+    validations:
+      required: true
