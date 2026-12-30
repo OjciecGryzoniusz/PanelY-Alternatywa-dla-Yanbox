@@ -21,6 +21,12 @@ Android 9–11 wymaga zgody na lokalizację do wyszukiwania urządzeń. System m
 
 ## Pulpit i pomiary
 
+<p>
+  <img src="OBD-pion.png" width="160" alt="Pulpit przed połączeniem, ekran pionowy">
+  <img src="OBD-poziom.png" width="460" alt="Pulpit po obrocie ekranu do poziomu">
+</p>
+
+
 - Użyj nazwy pulpitu, aby wybrać, utworzyć lub zresetować układ. **+ Wskaźniki** dodaje lub usuwa pozycje. Dotknij karty, żeby ustalić kolejność, rozmiar i rodzaj wskaźnika. Kolory i progi są wspólne dla danego parametru w profilu auta. Włącz ostrzeżenia w ustawieniach.
 - **Dane na żywo** pokazują zgłoszone pola i szacunki. Parametry bez potwierdzonego dekodera można odczytać w postaci szesnastkowej. Jeśli kilka ECU odpowie na ten sam PID, wskaźnik wybiera poprawną odpowiedź o najniższym uporządkowanym identyfikatorze i pokazuje jego źródło. **Diagnostyka → Odczytaj PID lub DID** wyświetla wszystkie odpowiedzi, np. dla 010C.
 - **Wykresy** porównują do ośmiu parametrów we wspólnym czasie. Każda linia ma własne minimum i maksimum. Wartości odczytuj z legendy. Przesuwaj palcem i zmieniaj skalę gestem lub przyciskami. **Teraz** wraca do ostatniej minuty. Bufor obejmuje do 240 próbek na pole. Pełny przebieg zapisuje rejestrator.

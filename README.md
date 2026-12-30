@@ -38,20 +38,14 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 
 ### 3.0 · Prace na gałęzi feature/obd-diagnostics
 
-- [x] Weryfikacja dekoderów i integracji Androida
+- [x] Dokumentacja i przygotowanie prywatnego pakietu 3.0 alpha 1
 
-- [x] Pulpity, diagnostyka, historia i eksport
-
-- [x] Usługa OBD i integracja z Panelem Y
-
-- [x] Adaptery i lokalna baza danych
-
-- [x] Dekodery OBD-II, ISO-TP i symulator TCP
-
-- [x] Integracja funkcji 2.2 i analiza OBD
-
+- [x] Integracja z bazą 2.2 i osobna usługa diagnostyczna.
 - [x] Bluetooth Classic, BLE, USB OTG i Wi-Fi w kodzie Androida.
-- [x] Odczyt i wyświetlanie danych oraz testy symulatora ELM327.
+- [x] Pulpity i wykresy, 100 liczbowych PID-ów trybu 01 i profile aut.
+- [x] DTC, Freeze Frame, monitory, identyfikacja i odczyty UDS.
+- [x] Rejestrator i eksport CSV, JSON oraz PDF.
+- [x] Próby z symulatorem ELM327 i na emulatorze Androida 9.
 - [ ] Próby sprzętowe z adapterami i potwierdzenie pracy na RK3326, Xperii i Foldzie.
 - [ ] Weryfikacja rozszerzeń konkretnych sterowników i profili producentów.
 

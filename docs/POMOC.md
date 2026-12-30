@@ -1,12 +1,14 @@
-# Panel Y 2.2 beta 1
+# Panel Y 3.0 alpha 1
 
 Panel Y przełącza mapę i widok zgłoszeń w Yanosiku na telefonie. Działa od Androida 9. To niezależny projekt fanowski.
 
-## Instalacja i pierwszy start
+Do samej diagnostyki wystarczy Panel Y i zgodny adapter. [Konfiguracja i obsługa OBD](OBD.md).
+
+## Instalacja i pierwszy start AA
 
 **0.1.** Zainstaluj [Yanosika](https://play.google.com/store/apps/details?id=pl.neptis.yanosik.mobi.android), zaloguj się i ustaw lokalizację. Pomiń, jeśli masz to za sobą.
 
-1. Otwórz **Panel-Y-2.2-beta1.apk**. W razie potrzeby wybierz **Ustawienia → Zezwól z tego źródła**. Wróć, wybierz instalację lub aktualizację i cofnij zgodę.
+1. Otwórz **Panel-Y-3.0-alpha1.apk**. W razie potrzeby wybierz **Ustawienia → Zezwól z tego źródła**. Wróć, wybierz instalację lub aktualizację i cofnij zgodę.
 2. Na postoju odłącz Android Auto, zakończ trasę i włącz widok AA w Panelu Y. Sprawdź GPS i dźwięk. Na Androidzie 10 i nowszym zezwól na wyświetlanie nad innymi aplikacjami, aby ułatwić powrót do Yanosika po odliczaniu.
 3. W menu **Ustawienia → Szybkie ustawienia** dodaj kafelek **Yanosik AA**. Na Androidzie 9–12 dodasz go ołówkiem po rozwinięciu paska powiadomień.
 4. Opcjonalnie w **Automatyce** wybierz ładowarkę, sparowane radio Bluetooth lub oba warunki. Ustaw opóźnienie i włącz automatykę. Jeśli wybierasz radio, najpierw sparuj je w Androidzie.
@@ -20,7 +22,7 @@ Panel Y przełącza mapę i widok zgłoszeń w Yanosiku na telefonie. Działa od
 - Obrót i jasność dotyczą całego telefonu podczas aktywnego widoku AA. Po zakończeniu sesji Panel przywraca poprzednie wartości. Po wymuszonym zamknięciu samego Panelu otwórz go ponownie. Jeśli cofnąłeś zgodę w trakcie sesji, przywróć ją w sekcji **Ekran**.
 - **Aktualizacje** sprawdzają publiczne wydania na GitHubie. Wybierz stabilne lub stabilne i beta. Automatyczne sprawdzanie przy otwarciu jest domyślnie wyłączone. Pobranie i instalację potwierdzasz sam.
 - Siedem dotknięć logo odkrywa motyw szczurków. Przełącznik zostaje w sekcji **Wygląd**.
-- **Dane OBD2** to zapowiedź obsługi adapterów Bluetooth i USB w 3.0.
+- **Dane OBD2** otwierają pulpit, prowadzą do raportów i pozwalają skonfigurować rejestrator.
 
 ## Opcjonalne zamykanie Yanosika
 
@@ -36,16 +38,16 @@ Opcja wymusza zatrzymanie Yanosika po automatycznym rozłączeniu. Może przerwa
 
 <p>
   <img src="Panel.png" width="190" alt="Panel Y z żółtymi konturami szczurków">
-  <img src="Motyw.png" width="190" alt="Niebieski motyw w ustawieniach">
+  <img src="Motywy.png" width="190" alt="Niebieski motyw w ustawieniach">
   <img src="Ekran.png" width="190" alt="Autoobrót i harmonogram jasności">
 </p>
 
-[Automatyka](Automatyka.png) · [Warunki startu](Warunki.png) · [Aktywna sesja](Sesja.png) · [Aktualizacje](Aktualizacje.png) · [Dane OBD2](OBD2.png)
+[Automatyka](Automatyka.png) · [Dane OBD2](OBD-pion.png) · [OBD w poziomie](OBD-poziom.png)
 
 ## Projekt
 
 Otwórz ten folder w Android Studio z JDK 17 i Android SDK 35. Do kompilacji można też użyć Gradle 8.9 i polecenia `gradle assembleDebug`. Testy reguł uruchomisz przez `sh tests/run.sh`. Własna kompilacja ma inny podpis.
 
-[Repozytorium i roadmapa](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox#roadmap) · [Testy](TESTY.md) · [Shizuku API 13.1.5, MIT](../res/raw/shizuku_license.txt)
+[Repozytorium i roadmapa](https://github.com/OjciecGryzoniusz/PanelY-Alternatywa-dla-Yanbox#roadmap) · [Testy 2.2](TESTY.md) · [Testy OBD](TESTY-OBD.md) · [Shizuku API 13.1.5, MIT](../res/raw/shizuku_license.txt)
 
 **Ojciec Gryzoniusz**
