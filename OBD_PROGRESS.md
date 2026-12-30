@@ -25,3 +25,11 @@ Przeniesiono funkcje wydania testowego 2.2. Zestawiono możliwości aplikacji re
 Regresja logiki 2.2 w tests/run.sh. Drzewo źródłowe bazowego commitu potwierdzone po identyfikatorze Git. Zbudowano APK i zweryfikowano podpis.
 
 Kolejny krok obejmuje protokół i dekodery. Zobacz docs/ANALIZA-OBD.md.
+
+### Dekodery OBD-II, ISO-TP i symulator TCP
+
+Dodano detekcję PID, wieloramkowe odpowiedzi ECU, obliczenia zużycia paliwa, raporty DTC, Freeze Frame, monitory oraz odczyty UDS.
+
+96 asercji OBD i 3070 regresji logiki. Scenariusz TCP obejmuje dwa ECU, niepełne dane, CAN ERROR, timeout i ponowne otwarcie. Poprawiono niepoprawny znak I w testowym VIN. Zbudowano APK i zweryfikowano podpis.
+
+Kolejny krok obejmuje sterowniki Android i lokalny zapis.

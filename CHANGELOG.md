@@ -2,6 +2,8 @@
 
 ## 3.0 alpha 1 · kompilacja 7
 
+- Dodano detekcję PID, wieloramkowe odpowiedzi ECU, obliczenia zużycia paliwa, raporty DTC, Freeze Frame, monitory oraz odczyty UDS.
+
 - Analiza OBD i przygotowanie projektu na bazie wydania 2.2 beta 1.
 
 ## 2.2 beta 1 · 29 grudnia 2026

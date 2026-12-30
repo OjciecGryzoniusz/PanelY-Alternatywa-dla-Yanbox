@@ -38,6 +38,8 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 
 ### 3.0 · Prace na gałęzi feature/obd-diagnostics
 
+- [x] Dekodery OBD-II, ISO-TP i symulator TCP
+
 - [x] Integracja funkcji 2.2 i analiza OBD
 
 - [ ] Obsługa adapterów OBD2 przez Bluetooth i USB.
