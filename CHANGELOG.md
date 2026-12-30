@@ -2,6 +2,8 @@
 
 ## 3.0 alpha 1 · kompilacja 7
 
+- Udostępniono dziewięć sekcji OBD, profile, skanowanie Bluetooth, edytor wskaźników, wykresy, nagrania i eksport CSV, JSON oraz PDF.
+
 - Połączono niezależną usługę OBD z Panelem i sesjami AA. Dodano kolejkę, priorytety, ponawianie, lokalne raporty i zapis próbek z czasem.
 
 - Dodano sterowniki Classic, BLE, USB OTG i TCP, strukturę profili i lokalną bazę SQLite.

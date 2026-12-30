@@ -49,3 +49,11 @@ Połączono niezależną usługę OBD z Panelem i sesjami AA. Dodano kolejkę, p
 Przetestowano priorytety, chwilowy brak odpowiedzi i wznowienie odczytów. Integracja ekranów i usługi wymaga prób w systemie Android. Zbudowano APK i zweryfikowano podpis.
 
 Następny etap obejmuje interfejs, historię sesji i eksport.
+
+### Pulpity, diagnostyka, historia i eksport
+
+Udostępniono dziewięć sekcji OBD, profile, skanowanie Bluetooth, edytor wskaźników, wykresy, nagrania i eksport CSV, JSON oraz PDF.
+
+Ponownie sprawdzono 131 asercji OBD i 3070 regresji logiki. Poprawiono zamykanie dokumentu PDF i wybór systemowego schowka. Zbudowano APK i zweryfikowano podpis.
+
+Następny etap to testy integracji na Androidzie i dokumentacja.
