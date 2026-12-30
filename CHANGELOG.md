@@ -2,6 +2,8 @@
 
 ## 3.0 alpha 1 · kompilacja 7
 
+- Dodano sterowniki Classic, BLE, USB OTG i TCP, strukturę profili i lokalną bazę SQLite.
+
 - Dodano detekcję PID, wieloramkowe odpowiedzi ECU, obliczenia zużycia paliwa, raporty DTC, Freeze Frame, monitory oraz odczyty UDS.
 
 - Analiza OBD i przygotowanie projektu na bazie wydania 2.2 beta 1.

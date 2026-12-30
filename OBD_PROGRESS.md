@@ -33,3 +33,11 @@ Dodano detekcję PID, wieloramkowe odpowiedzi ECU, obliczenia zużycia paliwa, r
 96 asercji OBD i 3070 regresji logiki. Scenariusz TCP obejmuje dwa ECU, niepełne dane, CAN ERROR, timeout i ponowne otwarcie. Poprawiono niepoprawny znak I w testowym VIN. Zbudowano APK i zweryfikowano podpis.
 
 Kolejny krok obejmuje sterowniki Android i lokalny zapis.
+
+### Adaptery i lokalna baza danych
+
+Dodano sterowniki Classic, BLE, USB OTG i TCP, strukturę profili i lokalną bazę SQLite.
+
+Sprawdzono rozmowę TCP z symulatorem i regresję protokołu. Dostęp do fizycznych portów pozostaje niezweryfikowany. Zbudowano APK i zweryfikowano podpis.
+
+Następny etap łączy sterowniki z usługą. Opis połączeń w docs/TRANSPORT.md.
