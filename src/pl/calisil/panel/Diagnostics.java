@@ -7,13 +7,14 @@ import static pl.calisil.panel.Frames.*;
 /** Read operations only. Erasure is a different route, gated in ObdService. */
 final class Diagnostics {
     final Elm elm;final StringBuilder out=new StringBuilder();
-    boolean stored,complete=true,stationary; int codes;
+    boolean stored,complete=true,erasable; int codes;
     Diagnostics(Elm elm){this.elm=elm;}
     void line(String s){out.append(s).append('\n');}
     String scan() throws IOException{
         line("Protokół · "+elm.name+"  "+elm.vin);
         Frames status=elm.read("0101");
         for(Packet p:status.packets)line(p.ecu+" · "+Pids.readiness(p.data,true));
+        if(status.bad||status.packets.isEmpty()||status.packets.stream().anyMatch(p->p.data.length<4))complete=false;
         if(status.packets.isEmpty())line("MIL · "+status.issue());
         for(String mode:new String[]{"03","07","0A"}){
             String kind=mode.equals("03")?"Zapisane":mode.equals("07")?"Oczekujące":"Permanentne";
@@ -27,6 +28,7 @@ final class Diagnostics {
                 try{
                     List<String> list=Faults.read(p.data,elm.can() || (elm.protocol==0 && p.data.length%2==1));
                     if(mode.equals("03"))stored=true;
+                    if(!mode.equals("0A")&&!list.isEmpty())erasable=true;
                     if(list.isEmpty())line(p.ecu+" · brak kodów w odpowiedzi");
                     for(String item:list){line(p.ecu+" · "+item);codes++;}
                 }catch(IllegalArgumentException ex){complete=false;line(p.ecu+" · "+ex.getMessage());}
@@ -34,6 +36,7 @@ final class Diagnostics {
         }
         line("\nFreeze Frame · ramka 0");
         Frames trigger=elm.read("020200");
+        if(trigger.bad&&!trigger.issue().equals("NO DATA"))complete=false;
         Set<String> valid=new HashSet<>();
         for(Packet p:trigger.packets)if(p.data.length>=2 && word(p.data,0)!=0){
             valid.add(p.ecu);String code=Faults.code(p.data[0],p.data[1]);
@@ -54,10 +57,20 @@ final class Diagnostics {
             for(int pid:readable){
                 if(pid%32==0||pid==2)continue;
                 Frames f=elm.read("02"+hex(pid)+"00");
+                if(f.bad||f.packets.isEmpty()){
+                    line("Ramka 0 · "+hex(pid)+" · "+f.issue());complete=false;
+                }
                 for(Packet p:f.packets)if(valid.contains(p.ecu))line(p.ecu+"  "+format(hex(pid),p.data));
             }
         }
         return out.toString();
+    }
+    String erase(long saved,java.util.function.BooleanSupplier valid) throws IOException {
+        if(saved<=0||!complete||!stored||!erasable)return "Pominięto · brak raportu, pełnego skanu lub kodów do skasowania.";
+        if(!valid.getAsBoolean()||!stopped()||!valid.getAsBoolean())return "Pominięto · wymagane potwierdzenie, widoczny Panel, zerowa prędkość i wyłączony silnik potwierdzone przez ECU.";
+        erasable=false;
+        Frames ack=elm.clearAfterReport(saved,true);
+        return ack.bad||ack.packets.isEmpty()?"Nie potwierdzono operacji · "+ack.issue():"Otrzymano 44. Wykonaj ponowny skan.";
     }
     boolean stopped() throws IOException {
         for(String cmd:new String[]{"010D","010C"}){
@@ -71,6 +84,13 @@ final class Diagnostics {
         return true;
     }
     static String format(String id,int[] d){
+        if(id.equals("51")&&d.length>=1)return "Paliwo według sterownika · "+Pids.fuel(d[0]);
+        if(id.equals("02")&&d.length>=2){
+            if(word(d,0)==0)return "Brak kodu inicjującego Freeze Frame";
+            String key=Faults.code(d[0],d[1]);return key+" · "+Faults.describe(key);
+        }
+        if(id.equals("1E")&&d.length>=1)return "Pobór mocy PTO · "+((d[0]&1)==1?"aktywny":"nieaktywny");
+        if(id.equals("12")&&d.length>=1)return "Powietrze wtórne · "+(d[0]==1?"przed katalizatorem":d[0]==2?"za katalizatorem":d[0]==4?"wyłączone":d[0]==8?"aktywne do diagnostyki":hex(d));
         if(id.equals("03"))return Pids.status(d);
         if(id.equals("01")||id.equals("41"))return Pids.readiness(d,id.equals("01"));
         List<String> rows=new ArrayList<>();
@@ -143,4 +163,3 @@ final class Diagnostics {
         return out.toString();
     }
 }
-

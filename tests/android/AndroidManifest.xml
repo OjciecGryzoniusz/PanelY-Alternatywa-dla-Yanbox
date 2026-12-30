@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pl.calisil.panel.obdtest">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:allowBackup="false" android:label="OBD TEST" android:theme="@style/PanelTheme">
+        <activity android:name="pl.calisil.panel.ObdActivity" android:exported="false"/>
+        <service android:name="pl.calisil.panel.ObdService" android:exported="false" android:foregroundServiceType="connectedDevice"/>
+    </application>
+    <instrumentation android:name="pl.calisil.panel.ObdAndroidTest" android:targetPackage="pl.calisil.panel.obdtest"/>
+</manifest>

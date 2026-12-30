@@ -57,3 +57,11 @@ Udostępniono dziewięć sekcji OBD, profile, skanowanie Bluetooth, edytor wska�
 Ponownie sprawdzono 131 asercji OBD i 3070 regresji logiki. Poprawiono zamykanie dokumentu PDF i wybór systemowego schowka. Zbudowano APK i zweryfikowano podpis.
 
 Następny etap to testy integracji na Androidzie i dokumentacja.
+
+### Weryfikacja dekoderów i integracji Androida
+
+Rozszerzono katalog do 100 liczbowych PID-ów trybu 01 i 158 pól. Doprecyzowano warunki kasowania oraz dodano narzędzia testowe Androida.
+
+3070 asercji logiki Panelu, 131 testów OBD i 365 dodatkowych sprawdzeń. Android 9 przyjął aktualizację z 2.2 i wyświetlił ekran w pionie i poziomie. W wersji z etapu 5 wykonano 35 sprawdzeń integracyjnych na Androidzie w tym SQLite, CSV, JSON, PDF i ponowne połączenie z symulatorem. Zbudowano APK i zweryfikowano podpis.
+
+Kolejny krok obejmuje ponowną weryfikację finalnej kompilacji, tabelę zgodności, raport, pakowanie i próbę integracji Git.

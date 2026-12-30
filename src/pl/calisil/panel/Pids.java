@@ -61,6 +61,10 @@ final class Pids {
         String[] n={"Przepustnica B","Przepustnica C","Pedał gazu D","Pedał gazu E","Pedał gazu F","Sterowanie przepustnicą"};
         for(int i=0;i<n.length;i++)pct(0x47+i,n[i]);
         p(0x4d,"Czas pracy z MIL","min",2,1,0);p(0x4e,"Czas od skasowania DTC","min",2,1,0);
+        put(0x4f,".0","Maksymalna lambda","λ",0,1,1,0,-1);
+        put(0x4f,".1","Maksymalne napięcie sondy","V",1,1,1,0,-1);
+        put(0x4f,".2","Maksymalny prąd sondy","mA",2,1,1,0,-1);
+        put(0x4f,".3","Maksymalne ciśnienie MAP","kPa",3,1,10,0,-1);
         p(0x50,"Maksymalny MAF","g/s",1,10,0);
         pct(0x52,"Etanol");p(0x53,"Ciśnienie bezwzględne EVAP","kPa",2,.005,0);p(0x54,"Ciśnienie par EVAP","Pa",-2,1,0);
         for(int i=0;i<4;i++)for(int j=0;j<2;j++)
@@ -78,9 +82,10 @@ final class Pids {
             for(int k=0;k<4;k++)put(0x78+j,"."+k,"Spaliny B"+(j+1)+"S"+(k+1),"°C",1+2*k,2,.1,-40,k);
         }
         for(int i=0;i<4;i++)put(0x7c,"."+i,"Temperatura DPF "+(i+1),"°C",1+2*i,2,.1,-40,i);
+        put(0x7f,"","Rozszerzony czas pracy silnika","s",1,4,1,0,0);
         p(0x84,"Powierzchnia kolektora","°C",1,1,-40);pct(0x8d,"Przepustnica G");
         p(0x8e,"Moment tarcia","%",1,1,-125);p(0xa2,"Dawka na cylinder","mg/suw",2,1./32,0);
-        put(0xa4,"","Przełożenie skrzyni","",2,2,.001,0,1);p(0xa6,"Przebieg","km",4,.1,0);
+        put(0xa4,"","Przełożenie skrzyni","",2,2,.001,0,1);put(0xa5,"","Zadana dawka płynu SCR","%",1,1,.5,0,0);p(0xa6,"Przebieg","km",4,.1,0);
         calc("ATRV","Napięcie adaptera","V");
         calc("BOOST","Doładowanie netto","kPa");calc("AFR","AFR","");calc("RATE","Spalanie z MAF","l/h");
         calc("NOW","Spalanie chwilowe","l/100 km");calc("AVG","Średnie spalanie","l/100 km");
@@ -95,6 +100,13 @@ final class Pids {
     }
     static String fmt(double v){
         return java.math.BigDecimal.valueOf(v).setScale(3,java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    }
+    static String fuel(int n){
+        String[] types={"Brak informacji","Benzyna","Metanol","Etanol","Olej napędowy","LPG","CNG","Propan","Elektryczny",
+            "Dwupaliwowy · benzyna","Dwupaliwowy · metanol","Dwupaliwowy · etanol","Dwupaliwowy · LPG","Dwupaliwowy · CNG",
+            "Dwupaliwowy · propan","Dwupaliwowy · prąd","Dwupaliwowy · prąd i paliwo","Hybryda benzynowa","Hybryda na etanol",
+            "Hybryda wysokoprężna","Hybryda elektryczna","Hybryda elektryczna i spalinowa","Hybryda z odzyskiem","Dwupaliwowy · diesel"};
+        return n>=0&&n<types.length?types[n]:"Identyfikator "+hex(n);
     }
     static String status(int[] d){
         String[] states={"","Pętla otwarta · zimny silnik","Pętla zamknięta","","Pętla otwarta · obciążenie lub hamowanie"};
@@ -117,4 +129,3 @@ final class Pids {
     static boolean readable(String request) {return request!=null && request.matches("(01[0-9A-F]{2}|22[0-9A-F]{4})");}
     static boolean vin(String s){return s!=null && s.matches("[A-HJ-NPR-Z0-9]{17}")&&!s.matches("(.)\\1{16}");}
 }
-

@@ -58,7 +58,7 @@ final class Frames {
             Matcher m=HEADER.matcher(line);
             String id="OBD",s=line.replace(" ","");
             boolean can=false;
-            if(!legacy && m.matches() && !m.group(1).startsWith("41") && !(m.group(1).length()==8 && m.group(1).compareTo("1FFFFFFF")>0)) {
+            if(!legacy && m.matches() && !(m.group(1).length()==8 && m.group(1).compareTo("1FFFFFFF")>0)) {
                 id=m.group(1); s=m.group(2).replace(" ","");can=true;
             } else if(!legacy && s.length()>7 && s.length()%2==1) {
                 id=s.substring(0,3);s=s.substring(3);can=true;
@@ -157,4 +157,3 @@ final class Frames {
         return result;
     }
 }
-

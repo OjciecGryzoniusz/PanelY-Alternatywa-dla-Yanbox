@@ -32,7 +32,7 @@ final class Setup {
         a.note(l,car().mode()+"  ·  "+car().adapter()+"\n"+Elm.protocols[car().protocol()]);
         a.btn(l,"Wybierz adapter",true,this::adapter);a.button(l,"Protokół i czas odpowiedzi",this::timing);
         a.button(l,"Adres UDS i własne PID-y",this::custom);
-        a.button(l,"Test połączenia",()->a.go(3));
+        a.button(l,"Stan i test połączenia",()->a.go(3));
         l=a.section();a.title(l,"Samochód");a.button(l,car().name()+"  ▾",this::profiles);
         a.button(l,"Edytuj profil",this::profile);
         toggle(l,"vinAuto","Wybieraj profil według VIN");

@@ -211,7 +211,7 @@ public class Panel extends Activity {
         }
     };
     private void obd() {
-        startActivity(new Intent().setClassName(this,getPackageName()+".ObdActivity"));
+        startActivity(new Intent(this,ObdActivity.class));
     }
     private TextView entry(LinearLayout parent,String name,String hint,Runnable select,int top) {
         LinearLayout row=box(true);

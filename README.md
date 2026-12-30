@@ -38,6 +38,8 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 
 ### 3.0 · Prace na gałęzi feature/obd-diagnostics
 
+- [x] Weryfikacja dekoderów i integracji Androida
+
 - [x] Pulpity, diagnostyka, historia i eksport
 
 - [x] Usługa OBD i integracja z Panelem Y
@@ -48,10 +50,16 @@ Zdaję sobie sprawę, że sam Yanosik posiada wbudowany tryb przypominający Yan
 
 - [x] Integracja funkcji 2.2 i analiza OBD
 
-- [ ] Obsługa adapterów OBD2 przez Bluetooth i USB.
-- [ ] Odczyt i wyświetlanie danych samochodu w Panelu Y.
+- [x] Bluetooth Classic, BLE, USB OTG i Wi-Fi w kodzie Androida.
+- [x] Odczyt i wyświetlanie danych oraz testy symulatora ELM327.
+- [ ] Próby sprzętowe z adapterami i potwierdzenie pracy na RK3326, Xperii i Foldzie.
+- [ ] Weryfikacja rozszerzeń konkretnych sterowników i profili producentów.
 
-## Instalacja i pierwszy start
+**Testowa wersja 3.0 alpha 1** ma osobny moduł OBD dostępny bez konta. Zainstaluj dostarczony APK 3.0, otwórz **Dane OBD2 → Adapter** i wybierz **Połącz**. Poniższe odnośniki do opublikowanych wydań dotyczą wersji 2.x.
+
+[Obsługa OBD](docs/OBD.md) · [Protokoły](docs/TRANSPORT.md) · [PID-y](docs/PID.md) · [Porównanie](docs/POROWNANIE.md) · [Testy OBD](docs/TESTY-OBD.md) · [Przebieg prac](OBD_PROGRESS.md)
+
+## Instalacja i pierwszy start widoku AA
 
 **0.1.** Zainstaluj [Yanosika z Google Play](https://play.google.com/store/apps/details?id=pl.neptis.yanosik.mobi.android), zaloguj się i zezwól na dostęp do lokalizacji. Pomiń, jeśli Yanosik jest już skonfigurowany.
 

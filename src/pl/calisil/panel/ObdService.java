@@ -24,7 +24,7 @@ public final class ObdService extends Service {
     }
     static void drive(Context c,boolean on){
         if(on&&option(c,"aaAuto"))start(c,true);
-        if(!on&&option(c,"endAuto"))stop();
+        if(!on&&(option(c,"endAuto")||visible==0&&!option(c,"background")))stop();
     }
     static void visibility(Context c,boolean active){
         visible=Math.max(0,visible+(active?1:-1));
@@ -55,7 +55,8 @@ public final class ObdService extends Service {
     volatile String state="Usługa gotowa",details="",warning="",vin="",busy="";
     volatile boolean connected,test,closing,connecting;
     volatile Set<Integer> supported=Collections.emptySet();
-    volatile long trip,latency,written;
+    volatile long trip,latency,written,connectionId;
+    private volatile long approvedUntil;
     volatile int revision;
     private Elm elm;
     private final BlockingQueue<String> jobs=new LinkedBlockingQueue<>(20);
@@ -66,7 +67,7 @@ public final class ObdService extends Service {
     private final Thread worker=new Thread(this::run,"PanelY-OBD");
     private Map<String,Pids.Def> defs;
     private List<String> toLog;
-    private long flushed,calculated,noticeTime;
+    private long flushed,calculated;
     private int applied=-1,empty;
     private String previousFocus="";
     private boolean previousBrowse;
@@ -101,7 +102,7 @@ public final class ObdService extends Service {
     String label(){return (test?"TEST  ·  ":"")+(!busy.isEmpty()?busy:state)+(trip!=0?"  ·  REC":"");}
     String tag(){return test?"TEST · ":"";}
     private Notification notification(){
-        Intent open=new Intent().setClassName(this,getPackageName()+".ObdActivity").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent open=new Intent(this,ObdActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent back=PendingIntent.getActivity(this,41,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent stop=PendingIntent.getService(this,42,new Intent(this,ObdService.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_gauge).setContentTitle("Panel Y  ·  "+label())
@@ -114,7 +115,10 @@ public final class ObdService extends Service {
     }
     boolean command(String q){
         if(!connected||closing||!busy.isEmpty())return false;
-        if(q.equals("CLEAR")&&!jobs.isEmpty())return false;
+        if(q.equals("CLEAR")){
+            if(!jobs.isEmpty()||approvedUntil!=0)return false;
+            approvedUntil=SystemClock.elapsedRealtime()+60000;
+        }
         return jobs.offer(q);
     }
     Point value(String id){
@@ -145,7 +149,7 @@ public final class ObdService extends Service {
         if(!test)car=Car.match(this,car,vin);
         supported=Collections.unmodifiableSet(new TreeSet<>(elm.supported));
         drive=new Trip();empty=0;calculated=0;applied=-1;revision++;plan();
-        connected=true;connecting=false;state="ECU połączone";notifyState();
+        connectionId++;connected=true;connecting=false;state="ECU połączone";notifyState();
         if(option(this,"recAuto"))record(true);
     }
     private void plan(){
@@ -204,7 +208,7 @@ public final class ObdService extends Service {
         for(Pids.Def d:Pids.all.values())if(d.size==0&&!d.id.equals("ATRV"))sample(d,values.get(d.id),"≈",true);
         String msg="";
         if(option(this,"warnings"))for(Point p:latest.values())if(value(p.id)!=null&&car.alarm(p.id,p.value)){msg=p.name+"  "+p.shown();break;}
-        if(!msg.equals(warning)){warning=msg;if(now-noticeTime>3000||msg.isEmpty()){notifyState();noticeTime=now;}}
+        if(!msg.equals(warning)){warning=msg;notifyState();}
     }
     private void flush(){
         if(!buffer.isEmpty()){Records.get(this).save(trip,buffer);written+=buffer.size();buffer.clear();}
@@ -219,11 +223,12 @@ public final class ObdService extends Service {
         revision++;notifyState();
     }
     private void disconnect(){
-        connected=false;busy="";latest.clear();warning="";jobs.clear();
+        connected=false;approvedUntil=0;busy="";latest.clear();warning="";jobs.clear();
         try{if(port!=null)port.close();}finally{port=null;}
         try{if(trip!=0)record(false);}catch(RuntimeException e){result="Błąd zapisu sesji · "+e.getMessage();buffer.clear();trip=0;}
     }
 
+    private boolean cmdIdle(){return poller!=null&&poller.byCmd.isEmpty()&&jobs.isEmpty();}
     private void run(){
         int delay=2;String error="Rozłączono";long heartbeat=0;
         try{
@@ -235,6 +240,7 @@ public final class ObdService extends Service {
                         connect();heartbeat=SystemClock.elapsedRealtime();delay=2;continue;
                     }
                     int pause=Math.max(car.delay(),(int)Math.min(800,latency/3));
+                    if(cmdIdle())pause=Math.max(1000,pause);
                     if(visible==0&&trip==0)pause=Math.max(500,pause);
                     String q=jobs.poll(pause,TimeUnit.MILLISECONDS);
                     if(closing)break;
@@ -283,13 +289,9 @@ public final class ObdService extends Service {
                 busy="Raport przed kasowaniem";String report=d.scan();
                 long saved=Records.get(this).report(car,tag()+busy,report);
                 title="Kasowanie DTC";
-                if(!d.complete||!d.stored||d.codes==0)body="Pominięto · brak pełnego skanu lub kodów do skasowania.";
-                else if(!d.stopped()||closing||visible==0)body="Pominięto · wymagany widoczny Panel, zerowa prędkość i wyłączony silnik potwierdzone przez ECU.";
-                else {
-                    busy="Kasowanie DTC · 04";
-                    Frames ack=elm.clearAfterReport(saved,true);
-                    body=ack.bad||ack.packets.isEmpty()?"Nie potwierdzono operacji · "+ack.issue():"Otrzymano 44. Wykonaj ponowny skan.";
-                }
+                busy="Weryfikacja przed kasowaniem · 04";
+                body=d.erase(saved,()->!closing&&visible>0&&SystemClock.elapsedRealtime()<approvedUntil);
+                approvedUntil=0;
                 body+="\nRaport przed operacją #"+saved;break;
             default:
                 if(!q.startsWith("READ ")||!Pids.readable(q.substring(5))){busy="";return;}

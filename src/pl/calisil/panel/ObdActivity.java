@@ -311,7 +311,7 @@ public final class ObdActivity extends Activity {
         }
         LinearLayout tools=row(body);button(tools,car.s("name."+car.s("active","1"),"Pulpit 1")+"  ▾",this::boards);
         button(tools,"+ Wskaźniki",()->fields(car.boardKey(),"Pulpit",car.board(),36));
-        int cols=Math.max(2,Math.min(5,getResources().getConfiguration().screenWidthDp/174)),used=0;
+        int cols=Math.max(1,Math.min(5,getResources().getConfiguration().screenWidthDp/152)),used=0;
         LinearLayout r=null;
         for(String id:car.board()){
             Pids.Def d=defs.get(id);if(d==null)continue;
@@ -367,7 +367,7 @@ public final class ObdActivity extends Activity {
     void diagnostics(){
         LinearLayout c=section();title(c,"Połączenie");TextView status=note(c,"");
         updates.add(()->{ObdService s=live();status.setText(s==null?ObdService.last:s.label()+"\n"+s.details+"\nOstatnia odpowiedź · "+s.latency+" ms");});
-        button(c,"Test adaptera i ECU",()->{if(ready())send("INFO");else setup.connect();});
+        button(c,"Test adaptera i ECU",()->{if(ready())send("INFO");else if(live()!=null&&live().connecting)toast("Trwa test adaptera");else setup.connect();});
         button(c,"Dziennik komunikacji",()->message("Ostatnie 60 odpowiedzi",live()==null?"Brak aktywnego połączenia":live().trace()));
         c=section();title(c,"Diagnostyka");button(c,"Monitory gotowości i MIL",()->send("READY"));button(c,"Wyniki testów · Mode 06",()->send("MON"));
         button(c,"Odczytaj PID lub DID",()->{
@@ -385,8 +385,9 @@ public final class ObdActivity extends Activity {
         note(c,"Tylko na postoju z włączonym zapłonem i zgaszonym silnikiem. Panel zapisze świeży raport i sprawdzi prędkość oraz obroty.");
         button(c,"Kasuj DTC…",()->{
             ObdService s=live();if(!ready()){toast("Najpierw połącz adapter");return;}
+            long session=s.connectionId;
             confirm("Skasować błędy?","Tryb 04 może usunąć kody i Freeze Frame oraz wyzerować gotowość monitorów we wszystkich odpowiadających ECU. Trwałe kody mogą pozostać. Ta operacja jest nieodwracalna.","Potwierdzam kasowanie",()->{
-                if(s==live()&&ready())send("CLEAR");else toast("Połączenie się zmieniło. Wykonaj ponowny skan.");
+                if(s==live()&&ready()&&s.connectionId==session)send("CLEAR");else toast("Połączenie się zmieniło. Wykonaj ponowny skan.");
             });
         }).setTextColor(day?0xffa52018:0xffff938a);
     }
