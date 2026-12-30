@@ -107,6 +107,7 @@ public final class Link extends Service implements ServiceConnection {
         if (!pending()) return;
         s.delivered=true;
         ScreenPolicy.start(s);
+        ObdService.drive(s,true);
         ui.removeCallbacks(s.restore);
         ui.removeCallbacks(s.deliveryTimeout);
         syncSound();
@@ -228,6 +229,7 @@ public final class Link extends Service implements ServiceConnection {
             bound=false;
             try { unbindService(this); } catch (IllegalArgumentException ignored) { }
         }
+        if(delivered){delivered=false;ObdService.drive(this,false);}
         ScreenPolicy.end(this);
         if (!Quiet.end(this)) problem="Sprawdź regułę Panel Y w ustawieniach trybu Nie przeszkadzać.";
         stopForeground(STOP_FOREGROUND_REMOVE);

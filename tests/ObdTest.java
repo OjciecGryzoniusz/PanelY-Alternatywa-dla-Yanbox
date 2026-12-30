@@ -30,6 +30,11 @@ public class ObdTest{
         try{Faults.read(bytes("020113"),true);throw new AssertionError();}catch(IllegalArgumentException ok){n++;}
         yes(!Pids.readable("04"));yes(!Pids.readable("22FFFF\r04"));yes(Pids.readable("22F190"));
         yes(!TcpObd.local("8.8.8.8"));yes(TcpObd.local("192.168.0.10"));
+        Poller poll=new Poller(Pids.all,new TreeSet<>(Arrays.asList(12,13,5,11,51)),Arrays.asList("0C","0D","BOOST"),true);
+        yes(poll.fast.size()==4);yes(poll.fast.contains("0133"));yes(poll.next(0).equals("010B"));poll.missed("010C",20);
+        for(int i=0;i<30;i++)yes(!poll.next(1000).equals("010C"));
+        boolean seen=false;for(int i=0;i<10;i++)seen|=poll.next(20000).equals("010C");yes(seen);
+        yes(new Poller(Pids.all,Collections.emptySet(),Arrays.asList("0D"),false).next(0)==null);
         Trip trip=new Trip();Map<String,Double> values=new HashMap<>();
         values.put("0D",60.);values.put("5E",6.);values.put("2F",50.);
         trip.values(0,values,40,14.7,745);

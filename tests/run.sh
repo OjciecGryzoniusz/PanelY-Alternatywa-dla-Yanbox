@@ -5,7 +5,7 @@ dest=$(mktemp -d)
 pid=""
 trap 'if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; fi; rm -rf "$dest"' EXIT
 base=src/pl/calisil/panel
-java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d "$dest" "$base"/DriveRules.java "$base"/Versions.java "$base"/Frames.java "$base"/Elm.java "$base"/Pids.java "$base"/Faults.java "$base"/Diagnostics.java "$base"/LinePort.java "$base"/TcpObd.java "$base"/Trip.java tests/RulesTest.java tests/ObdTest.java
+java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d "$dest" "$base"/DriveRules.java "$base"/Versions.java "$base"/Frames.java "$base"/Elm.java "$base"/Pids.java "$base"/Faults.java "$base"/Diagnostics.java "$base"/LinePort.java "$base"/TcpObd.java "$base"/Trip.java "$base"/Poller.java tests/RulesTest.java tests/ObdTest.java
 java -cp "$dest" pl.calisil.panel.RulesTest
 python3 tests/elm_sim.py 0 > "$dest/port" &
 pid=$!

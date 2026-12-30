@@ -61,6 +61,7 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
+        <service android:name=".ObdService" android:exported="false" android:foregroundServiceType="connectedDevice"/>
         <service android:name=".Link" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-controlled local binding to the installed navigation app for phone display mode until manually disconnected"/>

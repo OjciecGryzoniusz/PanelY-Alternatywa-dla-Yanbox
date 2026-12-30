@@ -193,7 +193,7 @@ public class Panel extends Activity {
         permissionButton=button(root,"Zezwól na automatyczny powrót",false,12,()->overlay(false,false));
         updateBanner=button(root,"",false,12,()->page(RELEASES));
         updateBanner.setVisibility(View.GONE);
-        entry(root,"Dane OBD2","Bluetooth i USB  ·  w planach na 3.0",this::obd,14);
+        obdHint=entry(root,"Dane OBD2",ObdService.summary(this),this::obd,14);
         TextView foot=text(root,"Zmieniaj widok na postoju. Po starcie sprawdź GPS i dźwięk w Yanosiku.",MUTED,14,false,16);
         if(rats) {
             foot.setPadding(dp(9),dp(7),dp(9),dp(7));
@@ -201,10 +201,17 @@ public class Panel extends Activity {
             root.setPadding(root.getPaddingLeft(),dp(20),root.getPaddingRight(),dp(96));
         }
     }
+    private TextView obdHint;
+    private final Runnable obdUpdate=new Runnable(){
+        public void run(){
+            if(!resumed||obdHint==null)return;
+            String s=ObdService.summary(Panel.this);
+            if(!s.contentEquals(obdHint.getText()))obdHint.setText(s);
+            Link.ui.postDelayed(this,1200);
+        }
+    };
     private void obd() {
-        new AlertDialog.Builder(this).setTitle("Dane OBD2")
-            .setMessage("W wersji 3.0 planuję obsługę adapterów Bluetooth i USB. Tu będzie można wybrać adapter i sprawdzić dane auta. W tej wersji Panel Y nie łączy się z samochodem.")
-            .setPositiveButton("Rozumiem",null).show();
+        startActivity(new Intent().setClassName(this,getPackageName()+".ObdActivity"));
     }
     private TextView entry(LinearLayout parent,String name,String hint,Runnable select,int top) {
         LinearLayout row=box(true);
@@ -716,6 +723,10 @@ public class Panel extends Activity {
             Shizuku.addBinderReceivedListener(binderReady);
             Shizuku.addBinderDeadListener(binderLost);
         }
+        if (b==null && getClass()==Panel.class && launchFromIcon(getIntent())){
+            if(ObdService.option(this,"panelAuto"))ObdService.start(this,true);
+            else if(ObdService.option(this,"serviceAuto"))ObdService.start(this,false);
+        }
         if (b==null) operation(getIntent());
         aboutNext=b==null ? launchFromIcon(getIntent()) && showOnStart() : b.getBoolean("about");
         if (b!=null) {
@@ -753,6 +764,8 @@ public class Panel extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed=true;
+        ObdService.visibility(this,true);
+        Link.ui.post(obdUpdate);
         target=new Target(this);
         if (Palette.accent(this)!=accent || rats!=ratsOn()) makeUi();
         if(Link.state==Link.OFF) ScreenPolicy.recover(this);
@@ -814,6 +827,7 @@ public class Panel extends Activity {
         }
     }
     @Override protected void onPause() {
+        ObdService.visibility(this,false); Link.ui.removeCallbacks(obdUpdate);
         resumed=false; wallRequest++; Link.ui.removeCallbacks(deliver); Link.watchers.remove(observer);
         super.onPause();
     }

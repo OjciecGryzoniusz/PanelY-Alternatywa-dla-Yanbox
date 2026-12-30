@@ -41,3 +41,11 @@ Dodano sterowniki Classic, BLE, USB OTG i TCP, strukturę profili i lokalną baz
 Sprawdzono rozmowę TCP z symulatorem i regresję protokołu. Dostęp do fizycznych portów pozostaje niezweryfikowany. Zbudowano APK i zweryfikowano podpis.
 
 Następny etap łączy sterowniki z usługą. Opis połączeń w docs/TRANSPORT.md.
+
+### Usługa OBD i integracja z Panelem Y
+
+Połączono niezależną usługę OBD z Panelem i sesjami AA. Dodano kolejkę, priorytety, ponawianie, lokalne raporty i zapis próbek z czasem.
+
+Przetestowano priorytety, chwilowy brak odpowiedzi i wznowienie odczytów. Integracja ekranów i usługi wymaga prób w systemie Android. Zbudowano APK i zweryfikowano podpis.
+
+Następny etap obejmuje interfejs, historię sesji i eksport.

@@ -104,6 +104,7 @@ public final class PowerWatch extends Service {
     }
     public static final class Restart extends BroadcastReceiver {
         @Override public void onReceive(Context c,Intent i) {
+            if(Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())&&ObdService.option(c,"serviceAuto")&&ObdService.option(c,"background"))ObdService.start(c,false);
             if (Link.state==Link.OFF) ScreenPolicy.recover(c);
             if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) ||
                     Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) restore(c);
